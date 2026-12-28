@@ -31,6 +31,53 @@
   grid-template-columns: 270px minmax(0, 1fr);
   background: var(--bg);
 }
+[data-learn-theme] .actions .reading-theme {
+  width: 44px;
+  height: 44px;
+}
+[data-learn-theme="light"] > :is(header, .book, .learn-gallery, .example-detail) {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --chrome: #fff;
+  --line: #c9ced6;
+  --muted: #515e70;
+  --accent: #9a4512;
+  --green: #286332;
+  --cyan: #116978;
+  --learn-input: #f6f7f9;
+  --learn-action-text: #fff;
+  --learn-action-hover: #78340c;
+  --learn-code: #f0f3f7;
+  --learn-task: #fff3e7;
+  --learn-result: #eaf3ec;
+  --learn-hover: #e8edf3;
+  --learn-blue: #155d98;
+  --learn-link: #155d98;
+  --learn-keyword: #803e94;
+  --learn-sidebar-text: #364357;
+  --learn-number: #83500f;
+  --learn-card-text: #253249;
+  --learn-name: #182334;
+  --learn-heading: #182334;
+  --learn-title: #182334;
+  --learn-selected: #fff0dd;
+  --learn-icon: #fff0dd;
+  --learn-subtle: #edf0f4;
+  color: #253249;
+}
+[data-learn-theme="light"] header { background: var(--chrome); }
+[data-learn-theme="light"] :is(.brand, nav .active, .book-index a[aria-current]) { color: var(--learn-title); }
+[data-learn-theme="light"] :is(nav button, .book p) { color: var(--muted); }
+[data-learn-theme="light"] .book-code .copy:not(.confirmed) { color: var(--muted); }
+[data-learn-theme="light"] .book :is(select, .outline) {
+  background: var(--chrome);
+  border-color: var(--line);
+}
+[data-learn-theme="light"] :is(header, .book, .learn-gallery) button:hover:not(:disabled) {
+  background: var(--learn-hover);
+  color: var(--learn-title);
+}
+[data-learn-theme="light"] .book .run { color: var(--learn-action-text); }
 .book aside {
   display: flex;
   flex-direction: column;

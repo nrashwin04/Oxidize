@@ -2,6 +2,8 @@ import { useState, useEffect, useRef, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Settings,
+  Moon,
+  Sun,
   Share2,
   Play,
   ChevronDown,
@@ -60,6 +62,22 @@ function App() {
   );
   const [route, setRoute] = useState(location.hash);
   const [compactHeader, setCompactHeader] = useState(false);
+  const [lightReading, setLightReading] = useState(() => {
+    try {
+      return localStorage.getItem("oxidise.learnTheme") === "light";
+    } catch {
+      return false;
+    }
+  });
+  function toggleReadingTheme() {
+    const next = !lightReading;
+    setLightReading(next);
+    try {
+      localStorage.setItem("oxidise.learnTheme", next ? "light" : "dark");
+    } catch {
+      // The toggle still works for this session when storage is unavailable.
+    }
+  }
   const reading = route === "#/learn" || route.startsWith("#/learn/") || route === "#/library";
   const landing = route === "" || route === "#/";
   const routeExample = route.startsWith("#/editor/example/") ? route.slice(17)
@@ -343,6 +361,7 @@ function App() {
   return (
     <div
       className="app"
+      data-learn-theme={reading ? (lightReading ? "light" : "dark") : undefined}
       style={vars}
       onKeyDownCapture={(e) => {
         if (page || reading || landing) return;
@@ -378,6 +397,17 @@ function App() {
           </button>
         </nav>
         <div className="actions">
+          {reading && (
+            <button
+              className="reading-theme"
+              aria-label="Light reading mode"
+              aria-pressed={lightReading}
+              title={lightReading ? "Switch to dark reading mode" : "Switch to light reading mode"}
+              onClick={toggleReadingTheme}
+            >
+              {lightReading ? <Moon /> : <Sun />}
+            </button>
+          )}
           <button
             aria-label="Settings"
             className="settings"

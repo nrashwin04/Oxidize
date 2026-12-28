@@ -1,5 +1,35 @@
 import { test, expect } from "@playwright/test";
 
+for (const width of [390, 1440]) {
+  test(`reading theme persists across learning pages at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/#/learn");
+    const toggle = page.getByRole("button", { name: "Light reading mode" });
+    const gallery = page.locator(".learn-gallery");
+    const darkBackground = await gallery.evaluate(el => getComputedStyle(el).backgroundColor);
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await toggle.focus();
+    await page.keyboard.press("Space");
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(gallery).toHaveCSS("color-scheme", "light");
+    await expect(gallery).not.toHaveCSS("background-color", darkBackground);
+    await page.getByRole("button", { name: "Example library" }).click();
+    await expect(gallery).toHaveCSS("color-scheme", "light");
+    await page.goto("/#/learn/borrowing");
+    await page.reload();
+    await expect(page.locator(".book-code").first()).toHaveCSS("color-scheme", "light");
+    await page.getByRole("button", { name: "Open in editor" }).click();
+    await expect(toggle).toHaveCount(0);
+    await expect(page.locator(".workspace")).toHaveCSS("color-scheme", "dark");
+    await page.goBack();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await toggle.click();
+    await page.reload();
+    await expect(page.locator(".book")).toHaveCSS("color-scheme", "dark");
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  });
+}
+
 for (const route of ["learn", "library"]) {
   for (const width of [390, 1440]) {
     test(`card browsing works on ${route} at ${width}px`, async ({ page }) => {
@@ -178,7 +208,7 @@ for (const width of [320, 390, 1440]) {
     await page.goto("/");
     await expect(page.locator(".python-word")).toHaveText("OXIDISE");
     await page.getByRole("button", { name: "Switch to .py to .rs transpiler" }).click();
-    await expect(page.locator(".rust-word")).toHaveText(".py to .rs transpiler");
+    await expect(page.locator(".rust-word")).toHaveText(".py to .rs Transpiler");
     await expect(page.locator(".glyph-trigger canvas")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.getByRole("link", { name: "Learn Rust" }).click();
