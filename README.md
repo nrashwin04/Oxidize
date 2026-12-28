@@ -1,6 +1,10 @@
-# Oxidise
+# <img src="playground/public/fleck/Fleck-Original-32px.png" width="32" height="32" alt=""> Oxidise
+
+**[Open the playground](https://oxidise.dev/)** · [Guided tour](docs/playground.md) · [Windows setup](#fresh-windows-setup) · [CLI](#cli) · [Contributing](CONTRIBUTING.md)
 
 Learn Rust by writing Python. The browser playground and the CLI share one RustPython-based translation engine. Supported programs generate standalone Rust source using the standard library. No Python interpreter, bridge, API key or backend service is needed to run the compiled Rust executable.
+
+[![Python line 5 calls total(scores). Rust line 7 borrows the vector with total(&scores).](docs/playground.png)](https://oxidise.dev/#/learn/borrowing)
 
 ## Start locally
 
@@ -34,13 +38,15 @@ npm.cmd --prefix playground ci
 npm.cmd --prefix playground run dev -- --host 127.0.0.1
 ```
 
-A host Python installation is only required for the offline fixture suite. On the original development machine the Windows Store launcher shadows Python, so use the interpreter path below for verification if uv cannot locate it.
+A host Python installation is only required for the offline fixture suite. If the Windows Store launcher shadows Python, point the fixture runner to your installed interpreter.
 
 ```powershell
-$env:PYTHON = "$HOME\AppData\Roaming\uv\python\cpython-3.11.18-windows-x86_64-none\python.exe"
+$env:PYTHON = py -3.12 -c "import sys; print(sys.executable)"
 ```
 
 ## Try the playground
+
+Follow [Borrowing a list](docs/playground.md) to trace a Python call through the Rust editor and Memory diagram, then test an edit.
 
 - On a fresh tab, start with Borrowing a list. Select **My draft** to start a separate Python file or resume a draft. Live translation uses a browser worker. Toggle Error Lens for inline diagnostics. A missing colon or closing bracket gets a one-click insertion when the repaired program parses. Ctrl + . applies the suggested edit, Ctrl + Z undoes it.
 - Open **Learn Rust** for 19 topics with paired programs, practice questions and Rust Book links. Use **Open in editor** for an editable version, then select **Tests** to see recorded runs. Browser Back and **Back to editor** preserve the current editor. Desktop has search and phones have a topic selector. Select Python line 5 in **Borrowing a list**. Rust line 7 borrows the vector. The slice carries a pointer and length, so the function can read the scores without taking ownership. Change 20 to 25 to see the predicted sum change from 50 to 55.
@@ -102,10 +108,7 @@ cargo fmt --all --check
 cargo check --locked --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
-$localPython = "$HOME\AppData\Roaming\uv\python\cpython-3.11.18-windows-x86_64-none\python.exe"
-if (Test-Path -LiteralPath $localPython) {
-    $env:PYTHON = $localPython
-} else {
+if (-not $env:PYTHON) {
     $env:PYTHON = (Get-Command python.exe).Source
 }
 & $env:PYTHON --version
