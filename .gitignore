@@ -14,3 +14,10 @@
 /playground/public/python.wasm
 /playground/public/python-wasi-*.txt
 .originkit/
+/PROGRESS.md
+/handover.md
+/AGENTS.md
+/CONTRIBUTING.md
+/playground/scripts/preview.ps1
+/playground/scripts/pack-fleck.mjs
+/playground/scripts/assets/Fleck-Sprites.png

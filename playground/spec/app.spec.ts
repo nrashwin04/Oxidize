@@ -303,7 +303,7 @@ for (const width of [320, 1440]) {
     expect(play.y + play.height / 2).toBeCloseTo(linkLines.y + linkLines.height / 2, 0);
     expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await run.hover();
-    await expect(run).toHaveCSS("color", "rgb(152, 195, 121)");
+    await expect(run).toHaveCSS("color", "rgb(20, 99, 55)");
     const share = button(p, "Share");
     await share.click();
     const dialog = p.getByRole("dialog", { name: "Share" });

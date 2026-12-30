@@ -1,12 +1,17 @@
 import { expect, test } from "@playwright/test";
 
-test("the pixel moon changes to a sun and the light choice survives navigation", async ({
+test("light is the default and both theme choices survive reloads", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const toggle = page.locator(".theme-toggle");
   const start = page.locator(".welcome-start");
+  await expect(toggle.locator(".pixel-sun")).toBeVisible();
+  await expect(start).toHaveCSS("background-color", "rgb(50, 103, 148)");
+  await toggle.press("Enter");
+  await expect(toggle.locator(".pixel-moon")).toBeVisible();
+  await page.reload();
   await expect(toggle.locator(".pixel-moon")).toBeVisible();
   await expect(toggle.locator(".pixel-moon")).toHaveAttribute(
     "shape-rendering",
@@ -71,7 +76,7 @@ test("theme switch opens horizontally with the attached center band animation", 
       ),
     )
     .toBe(true);
-  await expect(page.locator(".pixel-sun")).toBeVisible();
+  await expect(page.locator(".pixel-moon")).toBeVisible();
   await page.evaluate(() =>
     Promise.all(
       document
@@ -81,7 +86,7 @@ test("theme switch opens horizontally with the attached center band animation", 
     ),
   );
   await page.locator(".theme-toggle").click();
-  await expect(page.locator(".pixel-moon")).toBeVisible();
+  await expect(page.locator(".pixel-sun")).toBeVisible();
 });
 
 test.describe("touch controls", () => {
@@ -107,8 +112,8 @@ test.describe("touch controls", () => {
       ).toBe(true);
     }
     await page.locator(".theme-toggle").tap();
-    await expect(page.locator(".pixel-sun")).toBeVisible();
-    await page.locator(".theme-toggle").tap();
     await expect(page.locator(".pixel-moon")).toBeVisible();
+    await page.locator(".theme-toggle").tap();
+    await expect(page.locator(".pixel-sun")).toBeVisible();
   });
 });

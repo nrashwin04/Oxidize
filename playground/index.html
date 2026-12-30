@@ -1,14 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#21252b" />
+    <meta name="theme-color" content="#ffffff" />
+    <style>
+      html { background: #21252b; }
+      html[data-theme="light"] { background: #eff3f8; }
+    </style>
     <script>
       try {
-        if (localStorage.getItem("oxidise.theme") === "light") {
-          document.documentElement.dataset.theme = "light";
-          document.querySelector('meta[name="theme-color"]').content = "#ffffff";
+        if (localStorage.getItem("oxidise.theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+          document.querySelector('meta[name="theme-color"]').content = "#21252b";
         }
       } catch {}
     </script>
@@ -45,7 +49,7 @@
     <meta name="twitter:image" content="%BASE_URL%preview.png" />
     <title>Oxidise | .py to .rs Transpiler</title>
   </head>
-  <body style="margin: 0; background: var(--chrome, #21252b)">
+  <body style="margin: 0; background: var(--chrome, inherit)">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

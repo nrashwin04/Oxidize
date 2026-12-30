@@ -75,34 +75,37 @@ test("lesson arrows move both highlights on phones", async ({ page }) => {
   await expect(page.locator('[data-language="rust"] .book-line[aria-current=true]').first()).toHaveAttribute("data-line", "7");
 });
 
-test("lesson syntax keeps contrast on both backgrounds and selected lines", async ({ page }) => {
-  await page.goto("/#/learn/borrowing");
-  await page.getByLabel("Previous linked statement in main.py").waitFor();
-  await page.locator('[data-language="python"] .book-line').first().tap();
-  await expect(page.locator(".book-code")).toHaveCount(2);
-  const ratios = await page.locator(".book-code").evaluateAll(panes => {
-    function luminance(rgb: string) {
-      const [r, g, b] = rgb.match(/\d+/g)!.map(n => {
-        const v = Number(n) / 255;
-        return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
-      });
-      return .2126 * r + .7152 * g + .0722 * b;
-    }
-    return panes.flatMap(pane => {
-      const line = pane.querySelector(".book-line[aria-current=true]")!;
-      const backgrounds = [pane, line].map(el => luminance(getComputedStyle(el).backgroundColor));
-      return ["keyword", "comment", "number", "string", "function", "type", "identifier"].map(kind => {
-        const token = document.createElement("span");
-        token.className = "book-" + kind;
-        line.append(token);
-        const fg = luminance(getComputedStyle(token).color);
-        token.remove();
-        return Math.min(...backgrounds.map(bg => (fg + .05) / (bg + .05)));
+for (const theme of ["light", "dark"]) {
+  test(`lesson syntax keeps contrast on both backgrounds and selected lines in ${theme} mode`, async ({ page }) => {
+    await page.addInitScript(value => localStorage.setItem("oxidise.theme", value), theme);
+    await page.goto("/#/learn/borrowing");
+    await page.getByLabel("Previous linked statement in main.py").waitFor();
+    await page.locator('[data-language="python"] .book-line').first().tap();
+    await expect(page.locator(".book-code")).toHaveCount(2);
+    const ratios = await page.locator(".book-code").evaluateAll(panes => {
+      function luminance(rgb: string) {
+        const [r, g, b] = rgb.match(/\d+/g)!.map(n => {
+          const v = Number(n) / 255;
+          return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+        });
+        return .2126 * r + .7152 * g + .0722 * b;
+      }
+      return panes.flatMap(pane => {
+        const line = pane.querySelector(".book-line[aria-current=true]")!;
+        const backgrounds = [pane, line].map(el => luminance(getComputedStyle(el).backgroundColor));
+        return ["keyword", "comment", "number", "string", "function", "type", "identifier"].map(kind => {
+          const token = document.createElement("span");
+          token.className = "book-" + kind;
+          line.append(token);
+          const fg = luminance(getComputedStyle(token).color);
+          token.remove();
+          return Math.min(...backgrounds.map(bg => (Math.max(fg, bg) + .05) / (Math.min(fg, bg) + .05)));
+        });
       });
     });
+    expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5);
   });
-  expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5);
-});
+}
 
 test("narrow roadmap captions and library previews fit without clipping", async ({ page }) => {
   for (const width of [320, 375, 440]) {

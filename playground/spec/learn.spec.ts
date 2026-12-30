@@ -113,7 +113,7 @@ for (const width of [390, 1440]) {
     await expect(page.locator(".example-grid")).toBeVisible();
     await expect(page.getByRole("button",{name:/^(Grid|Stack)$/})).toHaveCount(0);
     await expect(page.locator(".gallery-heading")).toHaveCount(0);
-    await expect(page.locator(".learn-gallery")).toHaveCSS("background-color","rgb(15, 21, 33)");
+    await expect(page.locator(".learn-gallery")).toHaveCSS("background-color","rgb(243, 247, 251)");
     await expect(page.locator(".library-scroll")).toHaveCSS("background-image", grid);
     expect(await bounds()).toEqual(initial);
     await page.locator(".library-scroll").evaluate(el => el.scrollTo(0,el.scrollHeight));
@@ -302,7 +302,7 @@ for (const width of [320, 390, 1440]) {
     await expect(page.locator(".welcome-wordmark")).toBeVisible();
     await page.getByRole("button", { name: "Switch to .py to .rs transpiler" }).click();
     await expect(page.locator(".rust-word")).toHaveText(".py to .rs Transpiler");
-    await expect(page.locator(".rust-word")).toHaveCSS("color", "rgb(255, 224, 194)");
+    await expect(page.locator(".rust-word")).toHaveCSS("color", "rgb(155, 57, 14)");
     await expect(page.locator(".glyph-trigger canvas")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.getByRole("button", { name: "Start coding" }).click();

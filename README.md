@@ -151,7 +151,7 @@ Pop-Location
 - `crates/oxidize-core` parses Python, checks types and ownership, builds a typed representation, emits Rust, and computes teaching data. Statement, expression, control-flow and function checks live in separate modules. The prediction pass is independent of rendering.
 - `crates/oxidize-cli` handles local files and terminal output. `crates/oxidize-wasm` provides a synchronous buffer interface for a dedicated browser worker.
 - `playground/src/engine` debounces requests and discards outdated replies. React views consume structured results. Monaco, Fleck, Memory and Output have separate modules.
-- `playground/public/fleck` holds the manifest and runtime sprite sheets. The original sheet in `playground/scripts/assets` is the input to `pack-fleck.mjs`. Fonts are bundled from the Fontsource packages. The Vite build separates the large Monaco dependency for browser caching.
+- `playground/public/fleck` holds the manifest and runtime sprite sheets. Fonts are bundled from the Fontsource packages. The Vite build separates the large Monaco dependency for browser caching.
 - `crates/oxidize-core/tests`, `tests/verify.mjs` and `playground/spec` cover compiler behavior, real local program pairs and browser interactions.
 
-See the [contribution guide](CONTRIBUTING.md) and [MIT license](LICENSE).
+See the [MIT license](LICENSE).
