@@ -2,6 +2,9 @@
 
 ## Latest checkpoint - 30 December 2026
 
+- **Mobile release pushed and deployed.** Main revision 225f365 includes both mobile changes below. Pages run 52703835229 succeeded. Verified the header and Fleck on oxidise.dev at 320, 390 and 440 px.
+- **Documentation and audit.** Replaced handover.md and linked its previous version. Installed the anti-slop marketplace and Antislop 4.1.10 locally. Recorded 16 findings in slopdetected.md without changing application or test code. Edge passed 53 of 55 tests. An ambiguous inspector selector and a hardcoded mobile test port remain open. These three documents form a separate update for main.
+
 - **Mobile lesson header, local only.** Scoped the lesson header height and gap in playground/src/ui/learn.css to widths above 480 px. In src/style.css the narrow header sizes itself from both rows. Added a selector overlap regression in spec/learn.spec.ts. TypeScript, Vite and four Edge checks passed. Inspected the 440 × 956 phone render and tapped Playground. No push or deployment.
 
 - **Larger mobile Fleck, local after release.** Updated playground/src/style.css, src/ui/learn.css, spec/app.spec.ts and handover.md. Lesson and Playground canvases render at 96 px on phones, growing to 144 px when the expanded drawer has room. TypeScript, Vite and five Edge tests passed, including the previous iPhone sizing failure. Checked lesson, blank editor and example at 320, 390, 414 and 430 px with no horizontal overflow. Inspected 414 px screenshots.
