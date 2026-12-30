@@ -569,7 +569,7 @@ function App() {
                   onClick={() => setSide(s)}
                 >
                   <Language side={s} />
-                  {s === "python" ? "Python" : "Rust"}
+                  {s === "python" ? "main.py" : "main.rs"}
                 </button>
               ))}
               {side === "python" && <CopyButton text={source} ariaLabel="Copy Python" />}

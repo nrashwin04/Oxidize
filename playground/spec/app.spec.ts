@@ -226,9 +226,9 @@ test("iPhone-sized tabs, touch and reduced motion", async ({ browser }) => {
     .locator(".python .view-line")
     .nth(3)
     .tap({ position: { x: 22, y: 10 } });
-  await button(p, "Rust").tap();
+  await button(p, "main.rs").tap();
   await expect(p.locator(".rust .linked-number")).toHaveText("6");
-  await button(p, "Python").tap();
+  await button(p, "main.py").tap();
   await expect(p.locator(".python .linked-number")).toHaveText("4");
   await expect(sprite).toHaveAttribute("data-frame", "0");
   for (const title of ["Memory", "Output", "Explain"]) {
