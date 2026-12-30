@@ -640,7 +640,7 @@ const CardSwap = forwardRef(
         const target = event.target.closest?.('[data-swap-index]');
         if (!target || !root.contains(target)) return;
         const index = Number(target.getAttribute('data-swap-index'));
-        settingsRef.current.onCardClick?.(index);
+        if (!event.target.closest('a, button')) settingsRef.current.onCardClick?.(index);
         const position = state.order.indexOf(index);
         if (position > 0) goTo(position);
       };

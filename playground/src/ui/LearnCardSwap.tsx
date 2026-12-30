@@ -1,20 +1,24 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import CardSwap, { Card, type CardSwapHandle } from "../components/ui/CardSwap.jsx";
 
 export type LearnCard = {
   id: string;
   title: string;
+  lessonTitle?: string;
+  level: "Beginner" | "Intermediate" | "Advanced";
   group: string;
   description?: string;
   href: string;
   source: string;
   rust: string;
+  pythonOutput: string;
 };
 
-export function LearnCardSwap({ cards, library, staticMotion }: {
+export function LearnCardSwap({ cards, renderCard, onCompare, staticMotion }: {
   cards: LearnCard[];
-  library: boolean;
+  renderCard: (card: LearnCard, previewLines: number) => ReactNode;
+  onCompare: (card: LearnCard) => void;
   staticMotion: boolean;
 }) {
   const [active, setActive] = useState(0);
@@ -35,16 +39,17 @@ export function LearnCardSwap({ cards, library, staticMotion }: {
 
   const compact = available < 600;
   const multiple = cards.length > 1;
-  const mobileGutter = multiple ? (library ? 108 : 88) : 30;
+  const mobileGutter = multiple ? 108 : 30;
   const width = Math.min(940, Math.max(180, available - (compact ? mobileGutter : 238)));
+  const previewLines = width < 480 ? 3 : compact ? 5 : 6;
 
   return <div ref={container} className="learn-card-stack">
     <CardSwap
       ref={deck}
       className="learn-swap"
-      label={library ? "Example card stack" : "Topic card stack"}
+      label="Example card stack"
       width={width}
-      height={compact ? 284 : 390}
+      height={compact ? 365 : 390}
       cardDistance={compact ? 25 : 45}
       verticalDistance={compact ? 22 : 29}
       depth={compact ? 35 : 52}
@@ -55,22 +60,14 @@ export function LearnCardSwap({ cards, library, staticMotion }: {
       parallax={0}
       hoverSpread={0}
       reducedMotion={staticMotion}
-      extendedDrag={library}
+      extendedDrag
+      onCardClick={index => {
+        if (index === active) onCompare(cards[index]);
+      }}
       onChange={setActive}
     >
       {cards.map((card, index) => <Card key={card.id} className="learn-swap-card" aria-hidden={index !== active || undefined}>
-        <div className="learn-swap-preview">
-          <div className="learn-swap-python"><span>Python</span><pre>{card.source}</pre></div>
-          <div className="learn-swap-rust"><span>Rust</span><pre>{card.rust}</pre></div>
-        </div>
-        <div className="learn-swap-copy">
-          <span>{card.group}</span>
-          <h2>{card.title}</h2>
-          {card.description && <p>{card.description}</p>}
-          {index === active && <a href={card.href} aria-label={`${library ? "Open in editor" : "Open topic"}: ${card.title}`}>
-            {library ? "Open in editor" : "Open topic"} <ArrowUpRight aria-hidden="true" />
-          </a>}
-        </div>
+        <div inert={index !== active}>{renderCard(card, previewLines)}</div>
       </Card>)}
     </CardSwap>
     {multiple && <>

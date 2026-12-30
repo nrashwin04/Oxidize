@@ -18,9 +18,21 @@ import { readCompletedTopics, saveTopicCompletion } from "./topicProgress";
 import { topics } from "./topics";
 import "./learn.css";
 
-function covers(m: Mapping, side: Side, line: number) {
+export function covers(m: Mapping, side: Side, line: number) {
   const span = m[side];
   return span.start.line <= line && span.end.line >= line;
+}
+
+export function codeLines(text: string, language: Side) {
+  const source = text.trimEnd();
+  const lines = source.split("\n");
+  return monaco.editor.tokenize(source, language).map((tokens, i) =>
+    tokens.map((token, j) => (
+      <span key={token.offset} className={"book-" + token.type.split(".")[0]}>
+        {lines[i].slice(token.offset, tokens[j + 1]?.offset)}
+      </span>
+    )),
+  );
 }
 
 function Code({
@@ -34,16 +46,7 @@ function Code({
   mapping?: Mapping;
   select: (side: Side, line: number) => void;
 }) {
-  const code = useMemo(() => {
-    const lines = text.trimEnd().split("\n");
-    return monaco.editor.tokenize(text.trimEnd(), language).map((tokens, i) =>
-      tokens.map((token, j) => (
-        <span key={token.offset} className={"book-" + token.type.split(".")[0]}>
-          {lines[i].slice(token.offset, tokens[j + 1]?.offset)}
-        </span>
-      )),
-    );
-  }, [text, language]);
+  const code = useMemo(() => codeLines(text, language), [text, language]);
   const name = language === "python" ? "main.py" : "main.rs";
   return (
     <section className="book-code" data-language={language}>

@@ -23,6 +23,7 @@ interface CardSwapProps {
   reducedMotion?: boolean;
   extendedDrag?: boolean;
   onChange?: (index: number) => void;
+  onCardClick?: (index: number) => void;
 }
 
 export const Card: ForwardRefExoticComponent<ComponentPropsWithoutRef<"div"> & RefAttributes<HTMLDivElement>>;

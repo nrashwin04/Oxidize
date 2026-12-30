@@ -1,14 +1,113 @@
 import { test, expect } from "@playwright/test";
 
+test("the introductory row, difficulty filters and search shortcut work across views", async ({ page }) => {
+  await page.goto("/#/library");
+  const titles = page.locator(".example-grid h2");
+  await expect(titles.nth(0)).toHaveText("Variables and types");
+  await expect(titles.nth(1)).toHaveText("For loops");
+  await expect(titles.nth(2)).toHaveText("Functions");
+  const cards = page.locator(".example-grid .example-card");
+  const row = await cards.evaluateAll(nodes => nodes.slice(0, 4).map(node => node.getBoundingClientRect().top));
+  expect(row[0]).toBe(row[2]);
+  expect(row[3]).toBeGreaterThan(row[0]);
+  const total = await cards.count();
+  let filtered = 0;
+  for (const level of ["Beginner", "Advanced", "Intermediate"]) {
+    await page.getByRole("button", { name: level, exact: true }).click();
+    await expect(cards.first()).toBeVisible();
+    await expect(cards.filter({ hasNotText: level })).toHaveCount(0);
+    filtered += await cards.count();
+  }
+  expect(filtered).toBe(total);
+  await page.keyboard.press("/");
+  const search = page.getByRole("searchbox");
+  await expect(search).toBeFocused();
+  await search.fill("borrowing a list");
+  await page.getByRole("button", { name: "Stack", exact: true }).click();
+  await expect(page.locator("[data-front] h2")).toHaveText("Borrowing a list");
+  await page.getByRole("button", { name: "Beginner", exact: true }).click();
+  await expect(page.getByText("No matching examples")).toBeVisible();
+  await page.getByRole("button", { name: "Show all examples" }).click();
+  await expect(page.getByRole("button", { name: "All levels" })).toHaveAttribute("aria-pressed", "true");
+  await search.fill("Variables and shadowing");
+  await expect(page.locator("[data-front] h2")).toHaveText("Variables and types");
+});
+
+test("grid previews and full comparisons link statements in both directions", async ({ page }) => {
+  await page.goto("/#/library");
+  await expect(page.getByRole("button", { name: "Grid", exact: true })).toHaveAttribute("aria-pressed", "true");
+  const card = page.locator(".example-card").filter({ hasText: "Borrowing a list" });
+  await card.locator('[data-language="rust"] [data-line="6"]').hover();
+  await expect(card.locator('[data-language="python"] .linked')).toHaveAttribute("data-line", "4");
+  await card.locator("h2").click();
+  const dialog = page.getByRole("dialog", { name: "Borrowing a list" });
+  const python = dialog.locator('[data-language="python"]');
+  const rust = dialog.locator('[data-language="rust"]');
+  await python.locator('[data-line="5"]').hover();
+  await expect(rust.locator(".linked")).toHaveAttribute("data-line", "7");
+  await rust.locator('[data-line="2"]').hover();
+  await expect(python.locator(".linked")).toHaveAttribute("data-line", "2");
+  await dialog.getByRole("button", { name: "Next step" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(python.locator(".linked")).toHaveAttribute("data-line", "4");
+  await dialog.getByText("Recorded output").click();
+  await expect(dialog.locator("details pre")).toContainText("50");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+});
+
+test("bookmarks persist and filters are shared by the grid and stack", async ({ page }) => {
+  await page.goto("/#/library");
+  const bookmark = page.getByRole("button", { name: "Bookmark Borrowing a list" });
+  await bookmark.click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.reload();
+  await expect(bookmark).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Saved", exact: true }).click();
+  await page.getByRole("combobox", { name: "Filter by topic" }).selectOption("Ownership");
+  await page.getByRole("searchbox").fill("SCORES.iter def");
+  await expect(page.locator(".example-card")).toHaveCount(1);
+  await page.getByRole("button", { name: "Stack", exact: true }).click();
+  await page.locator("[data-front] h2").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Bookmark Borrowing a list" }).click();
+  await dialog.getByRole("button", { name: "Close comparison" }).click();
+  await expect(page.getByText("No saved examples yet")).toBeVisible();
+  await page.getByRole("button", { name: "Show all examples" }).click();
+  await expect(page.getByRole("searchbox")).toBeFocused();
+  await page.getByRole("button", { name: "Grid", exact: true }).click();
+  await expect(page.locator(".example-grid h2").first()).toHaveText("Variables and types");
+  await expect(bookmark).toHaveAttribute("aria-pressed", "false");
+});
+
+test.describe("touch library", () => {
+  test.use({ hasTouch: true, viewport: { width: 360, height: 800 } });
+  test("tap a statement and edit the selected example", async ({ page }) => {
+    await page.goto("/#/library");
+    await page.getByRole("button", { name: "Compare Function arguments and defaults" }).tap();
+    const dialog = page.getByRole("dialog");
+    await dialog.locator('[data-language="rust"] [data-line="6"]').tap();
+    await expect(dialog.locator('[data-language="python"] .linked')).toHaveAttribute("data-line", "4");
+    expect(await dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+    await dialog.getByRole("link", { name: /Open in editor/ }).tap();
+    await expect(page).toHaveURL(/#\/editor\/example\/arguments$/);
+    await expect(page.locator(".python .view-lines")).toContainText("def");
+    await page.goBack();
+    await expect(page.locator(".example-grid")).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+});
+
 for (const width of [390, 1440]) {
   test(`card browsing works on library at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/#/library");
+    await page.getByRole("button", { name: "Stack", exact: true }).click();
     const rail = page.locator(".learn-swap");
     await expect(rail).toBeVisible();
     await expect(page.locator(".learn-gallery canvas, .learn-swap img")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Grid", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Grid", exact: true })).toHaveAttribute("aria-pressed", "false");
     await expect(page.getByRole("button", { name: "Open playground", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Previous card" })).toBeEnabled();
     const front = (await rail.locator("[data-front]").boundingBox())!;
@@ -19,13 +118,13 @@ for (const width of [390, 1440]) {
     expect(previous.y).toBeCloseTo(next.y, 0);
     if (width === 1440) expect(front.width).toBeGreaterThan(850);
     await page.getByRole("button", { name: "Next card" }).click();
-    await expect(rail.locator('[data-front] h2')).toHaveText("Function arguments and defaults");
+    await expect(rail.locator('[data-front] h2')).toHaveText("For loops");
     await rail.focus();
     await page.keyboard.press("ArrowLeft");
-    await expect(rail.locator('[data-front] h2')).toHaveText("Borrowing a list");
+    await expect(rail.locator('[data-front] h2')).toHaveText("Variables and types");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await rail.locator('[data-front] a').click();
-    await expect(page).toHaveURL(/#\/editor\/example\/borrowing$/);
+    await expect(page).toHaveURL(/#\/editor\/example\/shadow$/);
   });
 }
 
@@ -58,8 +157,9 @@ test("landing button badge expands and the icon centers on hover", async ({ page
 test("a full card stays inside the stack area during next and previous swaps", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#/library");
+  await page.getByRole("button", { name: "Stack", exact: true }).click();
   const rail = page.locator(".learn-swap");
-  await expect(rail.locator("[data-front] h2")).toHaveText("Borrowing a list");
+  await expect(rail.locator("[data-front] h2")).toHaveText("Variables and types");
   for (const button of ["Next card", "Previous card"]) {
     const frames = await rail.evaluate(async (root, buttonName) => {
       const control = root.parentElement!.querySelector<HTMLButtonElement>(`[aria-label="${buttonName}"]`)!;
@@ -82,19 +182,21 @@ test("a full card stays inside the stack area during next and previous swaps", a
     expect(frames.excursion).toBeGreaterThan(85);
     expect(frames.outside).toBeLessThanOrEqual(1);
   }
-  await expect(rail.locator("[data-front] h2")).toHaveText("Borrowing a list");
+  await expect(rail.locator("[data-front] h2")).toHaveText("Variables and types");
 });
 
 test("wheel scroll swaps cards", async ({ page }) => {
   await page.goto("/#/library");
+  await page.getByRole("button", { name: "Stack", exact: true }).click();
   const rail = page.locator(".learn-swap");
   await rail.hover();
   await page.mouse.wheel(0, 500);
-  await expect(rail.locator('[data-front] h2')).toHaveText("Function arguments and defaults");
+  await expect(rail.locator('[data-front] h2')).toHaveText("For loops");
 });
 
 test("example cards follow a longer drag and return under the stack", async ({ page }) => {
   await page.goto("/#/library");
+  await page.getByRole("button", { name: "Stack", exact: true }).click();
   const rail = page.getByRole("region", { name: "Example card stack" });
   const outgoing = rail.locator('[data-swap-index="0"]');
   const start = (await outgoing.boundingBox())!;
@@ -127,12 +229,14 @@ test("example cards follow a longer drag and return under the stack", async ({ p
   });
   expect(motion.outside).toBeLessThanOrEqual(1);
   expect(motion.frontLayer && motion.backLayer).toBe(true);
-  await expect(rail.locator("[data-front] h2")).toHaveText("Function arguments and defaults");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(rail.locator("[data-front] h2")).toHaveText("For loops");
 });
 
 test("an exposed card moves to the front and its link opens the example", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#/library");
+  await page.getByRole("button", { name: "Stack", exact: true }).click();
   const side = page.locator('.card-swap-slot[data-swap-index="1"]');
   await expect(side).toBeVisible();
   const exposedPoint = () => side.evaluate(card => {
@@ -147,9 +251,9 @@ test("an exposed card moves to the front and its link opens the example", async 
   await expect.poll(exposedPoint).not.toBeNull();
   const point = await exposedPoint();
   await page.mouse.click(point!.x, point!.y);
-  await expect(page.locator('[data-front] h2')).toHaveText("Function arguments and defaults");
-  await page.getByRole("link", { name: /Open in editor: Function arguments and defaults/ }).click();
-  await expect(page).toHaveURL(/#\/editor\/example\/arguments$/);
+  await expect(page.locator('[data-front] h2')).toHaveText("For loops");
+  await page.getByRole("link", { name: /Open in editor: For loops/ }).click();
+  await expect(page).toHaveURL(/#\/editor\/example\/loops$/);
 });
 
 test("the landing logo stays sharp and visible on hover", async ({ page }) => {
@@ -316,7 +420,9 @@ test("library cards open the IDE and only link existing topics", async ({ page }
   await expect(page.getByRole("heading", { name: "Borrowing a list" })).toBeVisible();
   await page.goto("/#/library");
   await page.getByRole("searchbox", { name: "Search examples" }).fill("frozenset");
+  await page.getByRole("button", { name: "Compare Sets and frozen sets" }).click();
   await expect(page.getByText(/expresses membership, unions/)).toBeVisible();
+  await page.keyboard.press("Escape");
   await page.getByRole("link", { name: "Open in editor: Sets and frozen sets" }).click();
   await expect(page).toHaveURL(/#\/editor\/example\/sets$/);
   await expect(page.locator(".python .view-lines")).toContainText("frozenset");
