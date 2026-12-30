@@ -87,7 +87,8 @@ export function ExampleLibrary({ cards, motion, children }: { cards: LearnCard[]
     const hash = event.currentTarget.hash;
     document.startViewTransition(() => new Promise<void>(resolve => {
       if (location.hash === hash) return resolve();
-      window.addEventListener("hashchange", () => requestAnimationFrame(() => resolve()), { once: true });
+      // Rendering is paused until the transition update resolves. Waiting for a frame here stalls it.
+      window.addEventListener("hashchange", () => resolve(), { once: true });
       location.hash = hash;
     }));
   }
