@@ -265,7 +265,7 @@ test("iPhone-sized tabs, touch and reduced motion", async ({ browser, baseURL })
   await p.screenshot({ path: "test-results/mobile.png" });
   const sprite = p.locator(".lesson-body canvas");
   await expect(sprite).toHaveAttribute("data-frame", "0");
-  expect((await sprite.boundingBox())!.width).toBe(48);
+  await expect(sprite).toHaveCSS("width", "96px");
   await p
     .locator(".python .view-line")
     .nth(3)

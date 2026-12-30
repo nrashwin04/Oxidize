@@ -200,8 +200,11 @@
  background:#1c2028; color:#e1e5ec; font-size:clamp(14px,1.06vw,17px);
  --inset:clamp(18px,1.85vw,34px);
 }
-.app:has(.book) header {height:clamp(54px,3.85vw,66px); background:#1b1f27; padding-inline:1.8vw; gap:2.3vw; font-size:clamp(14px,1.12vw,18px)}
-.app:has(.book) .brand {border-right:1px solid #505865;padding-right:2.5vw}
+.app:has(.book) header {background:#1b1f27; font-size:clamp(14px,1.12vw,18px)}
+@media (width > 480px) {
+  .app:has(.book) header {height:clamp(54px,3.85vw,66px); padding-inline:1.8vw; gap:2.3vw}
+  .app:has(.book) .brand {border-right:1px solid #505865;padding-right:2.5vw}
+}
 .book a {text-decoration:none;color:inherit}
 .book a:hover {color:white;text-decoration:underline}
 .book aside,.lesson-toc {min-height:0; background:#1c2028;overflow:auto}
@@ -319,9 +322,8 @@
 .lesson-tools {gap:4px;justify-content:space-between;font-size:13px}
 .lesson-tools .run {width:100%;height:36px;font-size:14px}
 .lesson-panel:has(.lesson-explain) {padding-block:14px}
-.lesson-explain {align-items:flex-start;gap:8px}
-.lesson-explain .fleck-slot {--fleck-slot-size:48px}
-.lesson-explain .fleck-slot+div {padding-left:10px}
+.lesson-explain {gap:8px}
+.lesson-explain .fleck-slot+div {min-width:0;overflow-wrap:anywhere;padding-left:10px}
 .lesson-footer {flex-direction:column;gap:18px}
 .lesson-footer a {justify-content:center}
 }

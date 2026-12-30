@@ -376,6 +376,21 @@ for (const width of [390, 1440]) {
   });
 }
 
+test("mobile lesson navigation clears the section selector", async ({ page }) => {
+  await page.setViewportSize({ width: 440, height: 956 });
+  await page.goto("/#/learn/borrowing");
+  const selector = page.locator(".book aside select");
+  await expect(selector).toBeVisible();
+  for (const width of [440, 320, 390, 480, 481, 760]) {
+    await page.setViewportSize({ width, height: 956 });
+    const nav = (await page.locator("header nav").boundingBox())!;
+    const field = (await selector.boundingBox())!;
+    expect(nav.y + nav.height).toBeLessThanOrEqual(field.y);
+    await selector.click({ trial: true });
+    await page.locator("header nav").getByText("Playground").click({ trial: true });
+  }
+});
+
 test("reading all sections marks a topic complete on the roadmap", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 640 });
   await page.goto("/#/learn/borrowing");

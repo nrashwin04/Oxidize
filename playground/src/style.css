@@ -1023,19 +1023,16 @@ dialog pre,
   }
 }
 @media (max-width: 480px) {
-  .app > header,
-  .app:has(.book) > header {
+  .app > header {
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-rows: 46px 38px;
     gap: 0;
-    height: 85px;
+    height: auto;
     padding-inline: 10px;
   }
   .app > header .brand {
     width: fit-content;
-    border: 0;
-    padding: 0;
   }
   header > nav {
     grid-area: 2 / 1 / 3 / -1;
@@ -1085,7 +1082,13 @@ dialog pre,
   z-index: 8;
 }
 @media (max-width: 760px) {
-  .fleck-slot {
-    --fleck-slot-size: clamp(48px, calc(24px + 20cqh), 30cqw);
+  .content .fleck-slot {
+    --fleck-padding: 0px;
+    --fleck-slot-size: 96px;
+  }
+  @container (min-width: 360px) and (min-height: 280px) {
+    .content .fleck-slot {
+      --fleck-slot-size: 144px;
+    }
   }
 }

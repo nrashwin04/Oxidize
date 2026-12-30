@@ -4,6 +4,11 @@
 
 Update this section after every major UI change. Entries below describe the current behavior and supersede older roadmap and Playground details in this handover.
 
+- **Mobile lesson header, local after deployment.** The shared header takes up both rows through 480 px. The lesson selector sits below navigation. Edge verified clearance from 320 through 760 px, including 440 × 956.
+
+- **Mobile Fleck, local after deployment.** The lesson explanation and Playground use a 96 px canvas on phones. Expanded drawers with enough room use 144 px. Five Edge checks passed, including the updated iPhone sizing check. Verified layout at 320, 390, 414 and 430 px.
+- **Deployment.** Main revision 03d76ed includes the navigation and other UI changes below. Pages run 52702427437 succeeded. Fresh sessions on oxidise.dev showed the top navigation and Chapter 1 with zero progress at 390 and 1440 px.
+
 - **Mobile navigation.** Playground and Learn Rust are directly accessible in the header. At 480 px and below they share a full-width second row. A download icon offers Rust and Cargo exports when valid Rust is available. Edge verified navigation and Chapter 1 defaults at nine widths from 320 to 1440 px.
 
 - **Main release.** New learners start at Chapter 1, Getting Started, with 0 of 21 chapters complete. Verified at 390 and 1440 px in clean Edge sessions. Returning learners resume their own browser progress. The following UI changes ship together in this revision.

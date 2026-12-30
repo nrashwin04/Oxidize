@@ -2,6 +2,12 @@
 
 ## Latest checkpoint - 30 December 2026
 
+- **Mobile lesson header, local only.** Scoped the lesson header height and gap in playground/src/ui/learn.css to widths above 480 px. In src/style.css the narrow header sizes itself from both rows. Added a selector overlap regression in spec/learn.spec.ts. TypeScript, Vite and four Edge checks passed. Inspected the 440 × 956 phone render and tapped Playground. No push or deployment.
+
+- **Larger mobile Fleck, local after release.** Updated playground/src/style.css, src/ui/learn.css, spec/app.spec.ts and handover.md. Lesson and Playground canvases render at 96 px on phones, growing to 144 px when the expanded drawer has room. TypeScript, Vite and five Edge tests passed, including the previous iPhone sizing failure. Checked lesson, blank editor and example at 320, 390, 414 and 430 px with no horizontal overflow. Inspected 414 px screenshots.
+
+- **Main pushed and deployed.** GitHub main 03d76ed includes all 28 reviewed project files through the mobile navigation change. Pages run 52702427437 succeeded. Verified visible navigation and Chapter 1 at 0/21 on oxidise.dev in fresh 390 and 1440 px Edge sessions.
+
 - **Mobile navigation included in the main release.** Updated playground/src/{main.tsx,style.css,ui/Dialog.tsx}, spec/learn.spec.ts and handover.md. Playground and Learn Rust are visible in the header, with a second row through 480 px. Valid Rust enables mobile download options. TypeScript and Vite passed. Edge verified navigation and zero page overflow at nine widths from 320 to 1440 px, including the mobile export dialog.
 
 - **Main release preparation.** Ashwin requested all current project changes on main with Chapter 1 as the starting point. Clean Edge sessions at 390 and 1440 px showed Chapter 1, Getting Started, with 0/21 confirmed. Saved learner progress remains browser-local. Offline and map suites passed from playground. The local entries below describe the work included in this release.
