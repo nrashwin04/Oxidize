@@ -14,8 +14,17 @@ import type { Mapping, Side } from "../engine/types";
 import { Memory } from "./Memory";
 import { monaco } from "../editor/setup";
 import { CopyButton, Language, Steps } from "./controls";
-import { readCompletedTopics, saveTopicCompletion } from "./topicProgress";
-import { topics } from "./topics";
+import {
+  appendix,
+  bookTopics as topics,
+  resolveSection,
+  chapters,
+} from "./chapters";
+import {
+  readCompletedTopics,
+  saveTopicCompletion,
+  remember,
+} from "./topicProgress";
 import "./learn.css";
 
 export function covers(m: Mapping, side: Side, line: number) {
@@ -80,15 +89,43 @@ function Code({
   );
 }
 
-const sections = [
-  ["overview", "Overview"],
-  ["examples", "Code comparison"],
-  ["changes", "What changes in Rust"],
-  ["practice", "Try it"],
-];
+function Practice({
+  item,
+}: {
+  item: (typeof topics)[number]["practice"][number];
+}) {
+  const [choice, choose] = useState<number>();
+  return (
+    <section className="book-task">
+      <h3>{item.title}</h3>
+      <p>{item.body}</p>
+      <pre>
+        <code>{item.code}</code>
+      </pre>
+      <p>{item.question}</p>
+      {item.choices.map((text, i) => (
+        <button
+          key={text}
+          className="outline"
+          aria-pressed={i === choice}
+          onClick={() => choose(i)}
+        >
+          {text}
+        </button>
+      ))}
+      {choice !== undefined && (
+        <p role="status">
+          {choice === item.answer
+            ? "Correct."
+            : "Try again. Check the example above."}
+        </p>
+      )}
+    </section>
+  );
+}
 const panels = ["Explain", "Memory", "Recorded output"] as const;
 export function Learn({
-  id,
+  id: routeId,
   open,
   focus,
   setFocus,
@@ -103,15 +140,39 @@ export function Learn({
   const [query, search] = useState("");
 
   const [done, mark] = useState(() => readCompletedTopics());
-  const found = topics.find((x) => x.id === id);
-  const selected = found ?? topics[0];
-  const index = topics.indexOf(selected);
+  const found = resolveSection(routeId);
+  const lesson = found ?? topics[0];
+  const chapter = chapters[lesson.chapterNumber - 1];
+  const example = lesson.pairs.find((p) => p.id === routeId) ?? lesson.pairs[0];
+  const id = example?.id ?? lesson.id;
+  const selected = {
+    ...lesson,
+    detail: example?.detail ?? lesson.why,
+    task: example?.task ?? lesson.task,
+    answer: example?.answer ?? lesson.answer,
+  };
+  const next = chapter.lessons.find(
+    (l) => l.id !== lesson.id && !done.includes(l.id),
+  );
+  useEffect(() => {
+    if (found) remember(lesson.chapterNumber);
+  }, [found, lesson]);
   const filtered = topics.filter((t) =>
-    [t.group, t.title, t.why, t.detail]
+    [t.group, t.number, t.title, t.why, ...t.pairs.map((p) => p.title)]
       .join(" ")
       .toLowerCase()
-      .includes(query.toLowerCase().trim()),
+      .includes(query.trim().toLowerCase()),
   );
+  const sections = [
+    ["overview", "Overview"],
+    ...(example
+      ? [
+          ["examples", "Code comparison"],
+          ["changes", "What changes in Rust"],
+        ]
+      : []),
+    ["practice", "Try it"],
+  ];
   const article = useRef<HTMLElement>(null);
   const manualChoice = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -121,11 +182,17 @@ export function Learn({
   const completed = done.includes(selected.id);
   function toggle() {
     manualChoice.current = article.current;
-    mark(saveTopicCompletion(selected.id, !completed, done));
+    mark(saveTopicCompletion(selected.id, !completed));
   }
   useEffect(() => {
     const lesson = article.current;
-    if (!lesson || !found || completed || manualChoice.current === lesson)
+    if (
+      !example ||
+      !lesson ||
+      !found ||
+      completed ||
+      manualChoice.current === lesson
+    )
       return;
 
     let viewed: [number, number][] = [];
@@ -163,7 +230,7 @@ export function Learn({
             atEnd() &&
             manualChoice.current !== lesson
           ) {
-            mark(saveTopicCompletion(selected.id, true, done));
+            mark(saveTopicCompletion(selected.id, true));
           }
         },
         shortLesson ? 6000 : 1000,
@@ -183,10 +250,9 @@ export function Learn({
       size.disconnect();
     };
   }, [completed, done, found, selected.id]);
-  const pair = selected.example;
-
-  const { data, pending } = useTranslation(pair.source, 0);
-  const mappings = data?.rust === pair.rust ? data.mappings : [];
+  const pair = example?.example;
+  const { data, pending } = useTranslation(pair?.source ?? "", 0);
+  const mappings = data && pair && data.rust === pair.rust ? data.mappings : [];
   const [line, setLine] = useState<number>();
   const [panel, setPanel] = useState<(typeof panels)[number]>("Explain");
   const [step, setStep] = useState(0);
@@ -267,7 +333,7 @@ export function Learn({
   const reference = (
     <a
       className="lesson-reference"
-      href={"https://doc.rust-lang.org/book/" + selected.chapter + ".html"}
+      href={"https://doc.rust-lang.org/book/" + lesson.id + ".html"}
       target="_blank"
       rel="noreferrer"
     >
@@ -301,7 +367,7 @@ export function Learn({
         >
           {topics.map((t) => (
             <option key={t.id} value={t.id}>
-              {t.title}
+              {t.number} {t.title}
             </option>
           ))}
         </select>
@@ -322,9 +388,9 @@ export function Learn({
                   <a
                     key={t.id}
                     href={"#/learn/" + t.id}
-                    aria-current={t === selected ? "page" : undefined}
+                    aria-current={t === lesson ? "page" : undefined}
                   >
-                    {t.title}
+                    {t.number} {t.title}
                     {done.includes(t.id) && <Check aria-label="Completed" />}
                   </a>
                 ))}
@@ -337,7 +403,7 @@ export function Learn({
           <div className="book-title" data-section="overview">
             <div>
               <a href="#/learn">Learn Rust</a> / {selected.group} /{" "}
-              {String(index + 1).padStart(2, "0")}
+              {lesson.number}
             </div>
             <h1>{selected.title}</h1>
             <p>
@@ -346,7 +412,60 @@ export function Learn({
                 : selected.why}
             </p>
           </div>
-          {selected.id === "hello" && (
+          <div className="chapter-reading">
+            {reference}
+            {lesson.pairs.map((p) => (
+              <a
+                key={p.id}
+                aria-current={p === example ? "page" : undefined}
+                href={"#/learn/" + p.id}
+              >
+                {p.title}
+              </a>
+            ))}
+          </div>
+          {lesson.number === "2" && (
+            <section className="lesson-changes">
+              <h2>Build the game</h2>
+              <ol>
+                <li>
+                  Create a project with <code>cargo new guessing_game</code>.
+                  Start with a fixed secret so you can test each branch.
+                </li>
+                <li>
+                  Read a guess, trim the newline and parse it as a number.
+                  Ignore invalid guesses.
+                </li>
+                <li>
+                  Give a hint for a low or high guess. Stop on a match. Then
+                  follow the book to randomize the secret.
+                </li>
+              </ol>
+              <pre>{`fn main() {
+    let secret = 42_u32;
+    loop {
+        let mut line = String::new();
+        match std::io::stdin().read_line(&mut line) {
+            Ok(0) | Err(_) => break,
+            Ok(_) => {}
+        }
+        let Ok(guess) = line.trim().parse::<u32>() else {
+            println!("Enter a number");
+            continue;
+        };
+        match guess.cmp(&secret) {
+            std::cmp::Ordering::Less => println!("Too low"),
+            std::cmp::Ordering::Greater => println!("Too high"),
+            std::cmp::Ordering::Equal => {
+                println!("You win!");
+                break;
+            }
+        }
+    }
+}`}</pre>
+            </section>
+          )}
+          {(lesson.number === "1.1" || lesson.number === "1.3") && (
             <details className="setup">
               <summary>Install Rust and create a project</summary>
               <p>
@@ -378,121 +497,128 @@ export function Learn({
                 }
               </pre>
               <p>
-                Replace src/main.rs with the Rust example below. Cargo.toml
-                holds project metadata and dependencies. Use cargo check for
-                type errors, cargo build for an executable, cargo test for
-                tests, cargo fmt for formatting and cargo clippy for
-                suggestions.
+                Edit src/main.rs to change the greeting. Cargo.toml holds
+                project metadata and dependencies. Use cargo check for type
+                errors, cargo build for an executable, cargo test for tests,
+                cargo fmt for formatting and cargo clippy for suggestions.
               </p>
             </details>
           )}
 
-          <div className="book-pair" data-section="examples">
-            <Code
-              language="python"
-              text={pair.source}
-              mapping={mapping}
-              select={select}
-            />
-            <Code
-              language="rust"
-              text={pair.rust}
-              mapping={mapping}
-              select={select}
-            />
-          </div>
-          <div className="lesson-tools">
-            {panels.map((name) => (
-              <button
-                key={name}
-                aria-pressed={panel === name}
-                onClick={() => setPanel(name)}
-              >
-                {name}
-              </button>
-            ))}
-            <button className="run" onClick={() => open(id)}>
-              Open in Playground <ArrowUpRight />
-            </button>
-          </div>
-          <div className="lesson-panel">
-            {panel === "Explain" ? (
-              <div className="lesson-explain">
-                <Fleck motion={motion} clip="teaching" rest="teaching" />
-                <div>
-                  <strong>Fleck explains</strong>
-                  <p>
-                    {id === "borrowing" && mapping?.python.start.line === 5 ? (
-                      <>
-                        <code>&amp;scores</code> lets <code>total</code> read
-                        the vector without taking ownership. You can still print{" "}
-                        <code>scores</code> after the call.
-                      </>
-                    ) : (
-                      (mapping?.explanation ?? selected.why)
-                    )}
-                  </p>
-                </div>
-              </div>
-            ) : panel === "Memory" ? (
-              event ? (
-                <Memory
-                  event={event}
-                  step={step}
-                  controls={
-                    <>
-                      {data && data.memory.length > 1 && (
-                        <select
-                          aria-label="Memory event"
-                          value={eventIndex}
-                          onChange={(e) => {
-                            setEventIndex(Number(e.target.value));
-                            setStep(0);
-                          }}
-                        >
-                          {data.memory.map((m, i) => (
-                            <option key={i} value={i}>
-                              {i + 1}. {m.owner}
-                            </option>
-                          ))}
-                        </select>
-                      )}
-                      <Steps index={step} total={3} onChange={setStep} />
-                    </>
-                  }
+          {pair && (
+            <>
+              <div className="book-pair" data-section="examples">
+                <Code
+                  language="python"
+                  text={pair.source}
+                  mapping={mapping}
+                  select={select}
                 />
-              ) : (
+                <Code
+                  language="rust"
+                  text={pair.rust}
+                  mapping={mapping}
+                  select={select}
+                />
+              </div>
+              <div className="lesson-tools">
+                {panels.map((name) => (
+                  <button
+                    key={name}
+                    aria-pressed={panel === name}
+                    onClick={() => setPanel(name)}
+                  >
+                    {name}
+                  </button>
+                ))}
+                <button className="run" onClick={() => open(id)}>
+                  Open in Playground <ArrowUpRight />
+                </button>
+              </div>
+              <div className="lesson-panel">
+                {panel === "Explain" ? (
+                  <div className="lesson-explain">
+                    <Fleck motion={motion} clip="teaching" rest="teaching" />
+                    <div>
+                      <strong>Fleck explains</strong>
+                      <p>
+                        {id === "borrowing" &&
+                        mapping?.python.start.line === 5 ? (
+                          <>
+                            <code>&amp;scores</code> lets <code>total</code>{" "}
+                            read the vector without taking ownership. You can
+                            still print <code>scores</code> after the call.
+                          </>
+                        ) : (
+                          (mapping?.explanation ?? selected.why)
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                ) : panel === "Memory" ? (
+                  event ? (
+                    <Memory
+                      event={event}
+                      step={step}
+                      controls={
+                        <>
+                          {data && data.memory.length > 1 && (
+                            <select
+                              aria-label="Memory event"
+                              value={eventIndex}
+                              onChange={(e) => {
+                                setEventIndex(Number(e.target.value));
+                                setStep(0);
+                              }}
+                            >
+                              {data.memory.map((m, i) => (
+                                <option key={i} value={i}>
+                                  {i + 1}. {m.owner}
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                          <Steps index={step} total={3} onChange={setStep} />
+                        </>
+                      }
+                    />
+                  ) : (
+                    <p>
+                      {pending
+                        ? "Loading memory walkthrough…"
+                        : "No memory walkthrough is available for this example."}
+                    </p>
+                  )
+                ) : (
+                  <pre>
+                    {pair.pythonOutput === pair.rustOutput
+                      ? pair.pythonOutput
+                      : "Python\n" +
+                        pair.pythonOutput +
+                        "\nRust\n" +
+                        pair.rustOutput}
+                  </pre>
+                )}
+              </div>
+              <section className="lesson-changes" data-section="changes">
+                <h2>What changes in Rust</h2>
                 <p>
-                  {pending
-                    ? "Loading memory walkthrough…"
-                    : "No memory walkthrough is available for this example."}
+                  {id === "borrowing" ? (
+                    <>
+                      A slice <code>&amp;[i64]</code> holds a pointer and a
+                      length. It gives <code>total</code> a view of the same
+                      data without copying it.
+                    </>
+                  ) : (
+                    selected.detail
+                  )}
                 </p>
-              )
-            ) : (
-              <pre>
-                {pair.pythonOutput === pair.rustOutput
-                  ? pair.pythonOutput
-                  : "Python\n" +
-                    pair.pythonOutput +
-                    "\nRust\n" +
-                    pair.rustOutput}
-              </pre>
-            )}
-          </div>
-          <section className="lesson-changes" data-section="changes">
-            <h2>What changes in Rust</h2>
-            <p>
-              {id === "borrowing" ? (
-                <>
-                  A slice <code>&amp;[i64]</code> holds a pointer and a length.
-                  It gives <code>total</code> a view of the same data without
-                  copying it.
-                </>
-              ) : (
-                selected.detail
-              )}
-            </p>
-          </section>
+              </section>
+            </>
+          )}
+          {lesson.practice.map((item) => (
+            <Practice key={item.id} item={item} />
+          ))}
           <section className="book-task" data-section="practice">
             <h2>
               <FlaskConical /> Try it
@@ -513,7 +639,6 @@ export function Learn({
             </details>
           </section>
           <div className="lesson-footer">
-            {reference}
             <button
               className="outline"
               aria-pressed={completed}
@@ -522,12 +647,16 @@ export function Learn({
               <Check />
               {completed ? "Completed" : "Mark complete"}
             </button>
-            {topics[index + 1] && (
-              <a href={"#/learn/" + topics[index + 1].id}>
-                Next · {topics[index + 1].title}
+            {completed && next && (
+              <a href={"#/learn/" + next.id}>
+                Next · {next.number} {next.title}
                 <ChevronRight />
               </a>
             )}
+            <a href="#/learn">
+              Back to roadmap
+              <ChevronRight />
+            </a>
           </div>
         </div>
       </article>
@@ -542,7 +671,9 @@ export function Learn({
             {title}
           </button>
         ))}
-        {reference}
+        <a href={appendix} target="_blank" rel="noreferrer">
+          Appendix <ExternalLink />
+        </a>
       </div>
     </div>
   );

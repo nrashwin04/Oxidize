@@ -1,0 +1,402 @@
+{
+  "2": {
+    "why": "Build the guessing game in stages. Read a line, trim it, parse a number, compare it with the secret and repeat until the guess matches.",
+    "task": "What should happen if the player types a word instead of a number?",
+    "answer": "Match the parse result. Continue the loop on Err. For Ok, compare with the secret using cmp and break on Ordering::Equal."
+  },
+  "1.1": {
+    "why": "Install the Rust toolchain with rustup, then reopen your terminal.",
+    "task": "How can you check that both tools are on your PATH?",
+    "answer": "Run rustc --version and cargo --version. Both should print a version."
+  },
+  "1.2": {
+    "why": "Start with a main function and print a greeting.",
+    "task": "How do you compile a single file without Cargo?",
+    "answer": "Run rustc main.rs and start the resulting executable."
+  },
+  "1.3": {
+    "why": "Cargo creates a project manifest and a source directory for you.",
+    "task": "Try cargo new hello_rust. Which command builds and runs the new project?",
+    "answer": "Change into hello_rust and run cargo run. Use cargo check to check types without producing an executable."
+  },
+  "3.1": {
+    "why": "Compare reassigning a mutable binding with creating a new binding of the same name.",
+    "task": "Which lets you change the type of a binding?",
+    "answer": "A fresh let can shadow the previous binding with a different type."
+  },
+  "3.2": {
+    "why": "Compare integers, floats, booleans and characters with tuples and arrays.",
+    "task": "Can one array hold a bool and a u32 as separate element types?",
+    "answer": "No. Use a tuple for a fixed collection of differently typed fields."
+  },
+  "3.3": {
+    "why": "Read the parameter types and return type before tracing the body.",
+    "task": "What happens if you end a return expression with a semicolon?",
+    "answer": "It becomes a statement. Without another return expression the block evaluates to ()."
+  },
+  "3.4": {
+    "why": "Use // to explain the reason for a decision next to the code.",
+    "task": "Where would you put a comment explaining an unusual condition?",
+    "answer": "Immediately above the condition, so the reason stays with the code."
+  },
+  "3.5": {
+    "why": "Choose between if, loop, while and for based on how the program decides when to stop.",
+    "task": "How do you include 5 in a range starting at 1?",
+    "answer": "Use 1..=5."
+  },
+  "4.1": {
+    "why": "Follow a String from its creation to the point where its owner leaves scope.",
+    "task": "What happens after let b = a for a String?",
+    "answer": "Ownership moves to b. Use a reference to keep reading through the original binding."
+  },
+  "4.2": {
+    "why": "Borrow values for reading or give one caller temporary write access.",
+    "task": "Can two mutable references to one value be used at the same time?",
+    "answer": "No. Finish using the first before borrowing mutably again."
+  },
+  "4.3": {
+    "why": "A slice refers to a contiguous region of a collection.",
+    "task": "Which elements does &xs[1..3] borrow?",
+    "answer": "The elements at indices 1 and 2. The end index is exclusive."
+  },
+  "5.1": {
+    "why": "Define a type with named fields and instantiate it with concrete values.",
+    "task": "How can you reuse a local variable with the same name as a field?",
+    "answer": "Use field init shorthand, for example Point { x, y }."
+  },
+  "5.2": {
+    "why": "Group a rectangle’s width and height and calculate its area.",
+    "task": "Why would area take &Rectangle instead of Rectangle?",
+    "answer": "The calculation only reads the dimensions. The caller keeps the rectangle."
+  },
+  "5.3": {
+    "why": "Attach behavior to a type in an impl block.",
+    "task": "Which receiver lets a method modify its instance in place?",
+    "answer": "Use &mut self."
+  },
+  "6.1": {
+    "why": "Define variants that carry different kinds of data.",
+    "task": "How do you represent a value that might be absent?",
+    "answer": "Use Option<T> with Some(value) or None."
+  },
+  "6.2": {
+    "why": "Use match to destructure a value and handle every possibility.",
+    "task": "What happens if one variant is missing?",
+    "answer": "Rust rejects a non-exhaustive match unless another arm covers it."
+  },
+  "6.3": {
+    "why": "Use if let to handle one pattern or let else to exit when a pattern fails.",
+    "task": "Why must the else block of let else exit?",
+    "answer": "Later code relies on the bindings created by a successful match."
+  },
+  "7.1": {
+    "why": "A package is managed by Cargo. A crate is compiled as a unit.",
+    "task": "Where do the default binary and library roots live?",
+    "answer": "src/main.rs and src/lib.rs respectively."
+  },
+  "7.2": {
+    "why": "Modules organize names and control visibility.",
+    "task": "Is a function inside a module visible to its parent by default?",
+    "answer": "No. Use pub or a narrower visibility such as pub(super)."
+  },
+  "7.3": {
+    "why": "Trace a name from the crate root or from the current module.",
+    "task": "Which prefix starts a path in the parent module?",
+    "answer": "super:: starts one module up."
+  },
+  "7.4": {
+    "why": "Bring a path into scope with use.",
+    "task": "How can two imported types with the same name coexist?",
+    "answer": "Give one an alias with as."
+  },
+  "7.5": {
+    "why": "Keep the module tree while moving code into separate files.",
+    "task": "What does mod garden; in src/main.rs tell Rust to load?",
+    "answer": "By default, src/garden.rs or src/garden/mod.rs."
+  },
+  "8.1": {
+    "why": "Use a vector when the number of elements can grow.",
+    "task": "How can you check an index without panicking?",
+    "answer": "Call get and handle Some or None."
+  },
+  "8.2": {
+    "why": "A String stores UTF-8 bytes. A character can occupy more than one byte.",
+    "task": "What does String::len count?",
+    "answer": "Bytes. Use chars() to iterate over Unicode scalar values."
+  },
+  "8.3": {
+    "why": "Associate keys with values and update entries in place.",
+    "task": "How can you count a key on its first occurrence?",
+    "answer": "Start with entry(key).or_insert(0) and increment the referenced value."
+  },
+  "9.1": {
+    "why": "A panic stops normal execution when the program cannot continue safely.",
+    "task": "How can you inspect the call chain of a panic?",
+    "answer": "Enable RUST_BACKTRACE=1 before running the program."
+  },
+  "9.2": {
+    "why": "Use Result to pass a recoverable failure to the caller.",
+    "task": "What does ? do when it sees Err?",
+    "answer": "It returns early, converting the error to the enclosing return type if needed."
+  },
+  "9.3": {
+    "why": "Distinguish expected failures from broken programming assumptions.",
+    "task": "Should invalid input from a user normally panic?",
+    "answer": "Return an error or ask again so the caller can recover."
+  },
+  "10.1": {
+    "why": "Use type parameters to share code across different concrete types.",
+    "task": "Why might a pair need two type parameters?",
+    "answer": "Two independent parameters allow its fields to hold different types."
+  },
+  "10.2": {
+    "why": "Express the behavior a generic function requires with trait bounds.",
+    "task": "What does T: Display guarantee?",
+    "answer": "A T can be formatted with the default display formatter."
+  },
+  "10.3": {
+    "why": "Lifetime annotations describe relationships between references.",
+    "task": "Can adding a lifetime annotation keep a local String alive after return?",
+    "answer": "No. Return owned data or borrow from data that survives the call."
+  },
+  "11.1": {
+    "why": "Write a small test that calls a function and checks the result.",
+    "task": "How can a test check an expected panic?",
+    "answer": "Add #[should_panic] to the test and optionally specify the expected message."
+  },
+  "11.2": {
+    "why": "Select a subset of tests while iterating on a change.",
+    "task": "How do you run tests whose names contain parse?",
+    "answer": "Run cargo test parse."
+  },
+  "11.3": {
+    "why": "Keep private implementation checks near the code and test the public API separately.",
+    "task": "Where does Cargo look for integration tests?",
+    "answer": "In the tests directory at the package root."
+  },
+  "12.1": {
+    "why": "Collect a search query and a file path from the command line.",
+    "task": "What does the first item of std::env::args usually contain?",
+    "answer": "The path or name used to invoke the program."
+  },
+  "12.2": {
+    "why": "Read a UTF-8 file into a String and handle file errors.",
+    "task": "What does std::fs::read_to_string return?",
+    "answer": "A Result containing the text or an I/O error."
+  },
+  "12.3": {
+    "why": "Separate command-line parsing from the code that performs the search.",
+    "task": "Why return a Result from the configuration parser?",
+    "answer": "The caller can decide how to report bad arguments and when to exit."
+  },
+  "12.4": {
+    "why": "Write a failing test for the matching lines, then implement the search.",
+    "task": "Which two cases make a useful first test?",
+    "answer": "Include both a line that matches and one that should be excluded."
+  },
+  "12.5": {
+    "why": "Let an environment variable change search behavior without editing code.",
+    "task": "How can you check whether IGNORE_CASE is defined?",
+    "answer": "Use std::env::var_os(\"IGNORE_CASE\").is_some()."
+  },
+  "12.6": {
+    "why": "Keep search results separate from diagnostic messages.",
+    "task": "Which macro writes an error to standard error?",
+    "answer": "Use eprintln! so redirecting standard output only captures the results."
+  },
+  "13.1": {
+    "why": "Closures can capture variables from their surrounding scope.",
+    "task": "How can you transfer ownership of captured data into a closure?",
+    "answer": "Use move before the parameter list."
+  },
+  "13.2": {
+    "why": "Combine iterator adapters and choose a consumer.",
+    "task": "Why might a map call appear to do nothing?",
+    "answer": "Adapters are lazy. Consume the iterator with a loop, collect or another consumer."
+  },
+  "13.3": {
+    "why": "Replace manual argument indexing with an iterator and a search loop with filter.",
+    "task": "How can you ignore the executable name?",
+    "answer": "Call next once or use skip(1)."
+  },
+  "13.4": {
+    "why": "Compare equivalent work performed by a loop and an iterator chain.",
+    "task": "How would you make the comparison fair?",
+    "answer": "Use the same input and output, an optimized build and repeated measurements."
+  },
+  "14.1": {
+    "why": "Cargo profiles control settings for development and release builds.",
+    "task": "Which command selects the release profile?",
+    "answer": "cargo build --release."
+  },
+  "14.2": {
+    "why": "Prepare a crate’s metadata and documentation before sharing it.",
+    "task": "How can you inspect the files in a package without publishing it?",
+    "answer": "Run cargo package --list."
+  },
+  "14.3": {
+    "why": "Use a workspace to develop related packages together.",
+    "task": "Which file declares workspace members?",
+    "answer": "The root Cargo.toml under [workspace]."
+  },
+  "14.4": {
+    "why": "Install a binary crate so its command is available in your terminal.",
+    "task": "How does cargo install differ from adding a dependency?",
+    "answer": "It installs an executable rather than linking a library into your project."
+  },
+  "14.5": {
+    "why": "Cargo recognizes external executables named cargo followed by a hyphen and a command.",
+    "task": "What executable backs cargo example?",
+    "answer": "An executable named cargo-example on PATH."
+  },
+  "15.1": {
+    "why": "Use Box<T> to give a recursive type a known size.",
+    "task": "Why does boxing the next node help?",
+    "answer": "A box has a fixed size regardless of the size of the next node."
+  },
+  "15.2": {
+    "why": "Deref lets a smart pointer provide access to its target.",
+    "task": "How can a function expecting &str accept &String?",
+    "answer": "Deref coercion converts the reference to a string slice."
+  },
+  "15.3": {
+    "why": "Use Drop to release resources when a value leaves scope.",
+    "task": "How can you release a value earlier?",
+    "answer": "Pass it to std::mem::drop."
+  },
+  "15.4": {
+    "why": "Rc lets several owners share a value on one thread.",
+    "task": "When does the shared value get dropped?",
+    "answer": "When its last strong owner is dropped."
+  },
+  "15.5": {
+    "why": "RefCell checks the borrowing rules at runtime.",
+    "task": "What happens if borrow_mut conflicts with a live borrow?",
+    "answer": "It panics. try_borrow_mut reports the conflict as an error."
+  },
+  "15.6": {
+    "why": "Strong reference cycles can keep allocations alive.",
+    "task": "How can a child refer back to its parent without owning it?",
+    "answer": "Use Weak and call upgrade to check whether the parent still exists."
+  },
+  "16.1": {
+    "why": "Move work into a separate thread and collect its result.",
+    "task": "What does join wait for?",
+    "answer": "The spawned thread to finish."
+  },
+  "16.2": {
+    "why": "Use a channel to transfer data between threads.",
+    "task": "What happens to a String after it is sent by value?",
+    "answer": "The sender relinquishes ownership when calling send."
+  },
+  "16.3": {
+    "why": "Protect shared state with a mutex and share ownership with Arc.",
+    "task": "When is the mutex unlocked?",
+    "answer": "When its guard is dropped."
+  },
+  "16.4": {
+    "why": "Distinguish transferring ownership across threads from sharing references.",
+    "task": "What does Send describe?",
+    "answer": "A value of that type can safely move between threads."
+  },
+  "17.1": {
+    "why": "An async function returns a future that represents work to be polled.",
+    "task": "What does .await yield when a future is ready?",
+    "answer": "Its output value."
+  },
+  "17.2": {
+    "why": "Allow multiple independent futures to make progress together.",
+    "task": "How does joining differ from awaiting two calls one after another?",
+    "answer": "Joining can poll both while either is waiting."
+  },
+  "17.3": {
+    "why": "Manage a dynamic set of futures even when their concrete types differ.",
+    "task": "Why might two async blocks fail to fit in one vector?",
+    "answer": "Each block has its own anonymous type. A common boxed future type can erase that difference."
+  },
+  "17.4": {
+    "why": "A stream can deliver many values over time.",
+    "task": "How does a stream differ from a future?",
+    "answer": "A future resolves once. A stream can yield successive items before ending."
+  },
+  "17.5": {
+    "why": "Trace how Future, Pin and Unpin interact during polling.",
+    "task": "Why pin a future that relies on a stable address?",
+    "answer": "Pin prevents moving the underlying non-Unpin value through safe access."
+  },
+  "17.6": {
+    "why": "Choose the right unit of work for waiting and computation.",
+    "task": "Why avoid blocking an executor thread?",
+    "answer": "Other tasks scheduled on it may be unable to make progress."
+  },
+  "18.1": {
+    "why": "Encapsulation protects the rules that keep a value valid.",
+    "task": "How can a struct limit changes to its fields?",
+    "answer": "Make the fields private and expose methods that enforce the rules."
+  },
+  "18.2": {
+    "why": "Use trait objects to handle different concrete types through one interface.",
+    "task": "What does Box<dyn Draw> let a collection store?",
+    "answer": "Owned values of different types that implement the dyn-compatible Draw trait."
+  },
+  "18.3": {
+    "why": "Model a workflow as transitions between states.",
+    "task": "How can types prevent publishing a draft too soon?",
+    "answer": "Expose the publish operation only on a type representing an approved draft."
+  },
+  "19.1": {
+    "why": "Patterns appear in bindings, function parameters and match arms.",
+    "task": "How can you unpack a pair into two names?",
+    "answer": "Write let (x, y) = pair."
+  },
+  "19.2": {
+    "why": "A refutable pattern can fail for some inputs.",
+    "task": "Why does Some(x) need a fallback when used with Option?",
+    "answer": "The input could be None."
+  },
+  "19.3": {
+    "why": "Use destructuring, ranges and guards to match specific shapes.",
+    "task": "How do you ignore remaining struct fields?",
+    "answer": "Use .. in the struct pattern."
+  },
+  "20.1": {
+    "why": "An unsafe block makes particular operations available while leaving other checks in effect.",
+    "task": "Does unsafe turn off the borrow checker?",
+    "answer": "No. The programmer must also uphold the safety requirements of each unsafe operation."
+  },
+  "20.2": {
+    "why": "Associated types let an implementation specify a related type.",
+    "task": "What does Iterator::Item describe?",
+    "answer": "The type of each value yielded by the iterator."
+  },
+  "20.3": {
+    "why": "Distinguish a type alias from a newtype wrapper.",
+    "task": "Which creates a distinct type for units such as meters?",
+    "answer": "A newtype struct creates a distinct type."
+  },
+  "20.4": {
+    "why": "Pass a function as a value or return a closure.",
+    "task": "How can a function return a capturing closure without naming its type?",
+    "answer": "Use an impl Fn return type with the appropriate signature."
+  },
+  "20.5": {
+    "why": "Macros can generate code from input tokens.",
+    "task": "Why can a macro accept a varying number of arguments?",
+    "answer": "Its rules can match repeated token patterns."
+  },
+  "21.1": {
+    "why": "Follow an HTTP request from a local TCP listener to a response.",
+    "task": "What separates HTTP headers from the body?",
+    "answer": "A blank line after the headers."
+  },
+  "21.2": {
+    "why": "Distribute incoming connections among a bounded set of workers.",
+    "task": "Why use a thread pool instead of creating a thread per request?",
+    "answer": "A fixed worker count limits the number of concurrent worker threads."
+  },
+  "21.3": {
+    "why": "Stop accepting work and let workers finish before exiting.",
+    "task": "Why drop the last sender before joining waiting workers?",
+    "answer": "Closing the channel lets blocked receivers return and their worker loops end."
+  }
+}

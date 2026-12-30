@@ -1,4 +1,4 @@
-import cases from "../verified.json";
+import cases from "../verified.json" with { type: "json" };
 
 const curriculum: [
   string,
@@ -14,7 +14,7 @@ const curriculum: [
     "hello",
     "First steps",
     "Your first Rust program",
-    "ch01-03-hello-cargo",
+    "ch01-02-hello-world",
     "Python starts at the first statement. A Rust executable starts inside fn main().",
     "The ! in println! calls a macro. Its first argument is the format string, and {} marks where a value goes.",
     "Replace the greeting with your name. What will the program print for Ashwin?",

@@ -1,0 +1,338 @@
+[
+  {
+    "id": "format",
+    "title": "Format a value",
+    "body": "Like a Python f-string, println! can use a local name inside braces.",
+    "code": "let name = \"Ada\";\nprintln!(\"Hello, {name}!\");",
+    "question": "What appears on screen?",
+    "choices": [
+      "Hello, Ada!",
+      "Hello, name!"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "mut",
+    "title": "Reassign a variable",
+    "body": "Rust bindings are immutable by default. Add mut when the same binding needs to change.",
+    "code": "let mut score = 2;\nscore += 3;",
+    "question": "Which keyword permits the update?",
+    "choices": [
+      "let",
+      "mut"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "fields",
+    "title": "Named fields",
+    "body": "A struct fixes the names and types of its fields. Use a dot to read one.",
+    "code": "struct Point { x: i32, y: i32 }\nlet p = Point { x: 3, y: 7 };",
+    "question": "Which expression returns 7?",
+    "choices": [
+      "p.y",
+      "p[1]"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "methods",
+    "title": "Methods and self",
+    "body": "Methods live in an impl block. &self lets a method read the instance.",
+    "code": "struct Square { side: i32 }\nimpl Square {\n    fn area(&self) -> i32 { self.side * self.side }\n}",
+    "question": "Does area consume the square?",
+    "choices": [
+      "Yes",
+      "No, it borrows it"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "generic-type",
+    "title": "Type parameters",
+    "body": "T stands for a type the caller supplies. Every T in this signature refers to that same type.",
+    "code": "fn identity<T>(x: T) -> T { x }\nlet n = identity(7_u8);",
+    "question": "What type is n?",
+    "choices": [
+      "u8",
+      "String"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "generic-fn",
+    "title": "Generic functions",
+    "body": "Two parameters using the same T must agree on a type.",
+    "code": "fn pair<T>(x: T, y: T) -> (T, T) { (x, y) }",
+    "question": "Which call works?",
+    "choices": [
+      "pair(1, true)",
+      "pair(1, 2)"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "generic-struct",
+    "title": "Generic structs",
+    "body": "The type of the field determines T when you create a wrapper.",
+    "code": "struct Wrap<T> { inner: T }\nlet w = Wrap { inner: true };",
+    "question": "What type does Rust infer?",
+    "choices": [
+      "Wrap<bool>",
+      "Wrap<i32>"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "generic-enum",
+    "title": "Generic enums",
+    "body": "Option<T> can hold one T or represent its absence.",
+    "code": "let score: Option<u8> = Some(9);",
+    "question": "Which variant represents absence?",
+    "choices": [
+      "Some(0)",
+      "None"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "trait-impl",
+    "title": "Implement a trait",
+    "body": "A trait specifies behavior. An implementation supplies that behavior for a concrete type.",
+    "code": "trait Name { fn name(&self) -> &str; }\nstruct Cat;\nimpl Name for Cat {\n    fn name(&self) -> &str { \"Fleck\" }\n}",
+    "question": "Which type implements Name?",
+    "choices": [
+      "Name",
+      "Cat"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "bounds",
+    "title": "Trait bounds",
+    "body": "A bound lets the function rely on operations supplied by a trait.",
+    "code": "fn log<T: std::fmt::Display>(x: T) {\n    println!(\"{x}\");\n}",
+    "question": "What must T implement?",
+    "choices": [
+      "Display",
+      "Clone"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "lifetime",
+    "title": "Borrowed results",
+    "body": "The shared lifetime label connects the output to the input. It cannot extend the life of the data.",
+    "code": "fn echo<'a>(s: &'a str) -> &'a str { s }",
+    "question": "Can this result outlive the original string?",
+    "choices": [
+      "Yes",
+      "No"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "elision",
+    "title": "Lifetime elision",
+    "body": "With one borrowed input, Rust can infer the lifetime of the output reference.",
+    "code": "fn first(xs: &[i32]) -> Option<&i32> {\n    xs.first()\n}",
+    "question": "What owns the element?",
+    "choices": [
+      "The original collection",
+      "The Option"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "result",
+    "title": "Result values",
+    "body": "Parsing can fail. Result carries either a value in Ok or an error in Err.",
+    "code": "let n = \"cat\".parse::<u32>();",
+    "question": "What does this return?",
+    "choices": [
+      "Err",
+      "Ok(0)"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "propagate",
+    "title": "Propagate an error",
+    "body": "The ? operator unwraps success and returns early on failure.",
+    "code": "fn twice(s: &str) -> Result<i32, std::num::ParseIntError> {\n    let n = s.parse::<i32>()?;\n    Ok(n * 2)\n}",
+    "question": "What happens for \"cat\"?",
+    "choices": [
+      "Returns Ok(0)",
+      "Returns an error"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "vec",
+    "title": "Grow a vector",
+    "body": "Like list.append in Python, push adds an item to the end. Rust requires a mutable binding.",
+    "code": "let mut xs = vec![2, 4];\nxs.push(8);",
+    "question": "What is xs.len()?",
+    "choices": [
+      "3",
+      "8"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "lazy",
+    "title": "Lazy iteration",
+    "body": "An iterator adapter describes work. A consumer such as sum drives it.",
+    "code": "let doubled = [1, 2].iter().map(|x| x * 2);\nlet total: i32 = doubled.sum();",
+    "question": "When does multiplication happen?",
+    "choices": [
+      "When creating the adapter",
+      "When sum consumes it"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "capture",
+    "title": "Capture a value",
+    "body": "The bars enclose parameters. The closure also reads factor from the surrounding scope.",
+    "code": "let factor = 3;\nlet scale = |x: i32| x * factor;",
+    "question": "What does scale(4) return?",
+    "choices": [
+      "7",
+      "12"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "move-closure",
+    "title": "Move into a closure",
+    "body": "A move closure takes ownership of a captured String. Calling len only reads it.",
+    "code": "let word = String::from(\"cat\");\nlet size = move || word.len();",
+    "question": "Who owns word now?",
+    "choices": [
+      "The closure",
+      "The outer scope"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "box",
+    "title": "Box a value",
+    "body": "A Box owns a heap allocation. Dereference it with an asterisk.",
+    "code": "let n = Box::new(42);",
+    "question": "Which expression reads the integer?",
+    "choices": [
+      "*n",
+      "&n"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "rc",
+    "title": "Shared ownership with Rc",
+    "body": "Cloning an Rc adds a strong owner of the same allocation in a single thread.",
+    "code": "use std::rc::Rc;\nlet a = Rc::new(5);\nlet b = Rc::clone(&a);",
+    "question": "How many strong owners are there?",
+    "choices": [
+      "One",
+      "Two"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "thread",
+    "title": "Join a worker",
+    "body": "A thread can return a value. Joining waits for it and reports whether it panicked.",
+    "code": "let job = std::thread::spawn(|| 6 * 7);\nlet n = job.join().unwrap();",
+    "question": "Which call waits for the worker?",
+    "choices": [
+      "spawn",
+      "join"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "channel",
+    "title": "Send a message",
+    "body": "A channel has a sending end and a receiving end. A successful send transfers the value.",
+    "code": "let (tx, rx) = std::sync::mpsc::channel();\ntx.send(String::from(\"hello\")).unwrap();",
+    "question": "How do you read the message?",
+    "choices": [
+      "rx.recv()",
+      "tx.recv()"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "visibility",
+    "title": "Public items",
+    "body": "Items inside a module are private by default. pub makes this function accessible to its parent.",
+    "code": "mod math { pub fn one() -> i32 { 1 } }\nlet x = math::one();",
+    "question": "What exposes one?",
+    "choices": [
+      "mod",
+      "pub"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "paths",
+    "title": "Crate paths",
+    "body": "A crate is a compilation unit. A use declaration brings a path into scope.",
+    "code": "use std::collections::HashMap;\nlet counts = HashMap::<String, u32>::new();",
+    "question": "Which name is brought into scope?",
+    "choices": [
+      "HashMap",
+      "collections"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "assert",
+    "title": "Unit tests",
+    "body": "The test attribute registers a function with the test harness. assert_eq! compares two values.",
+    "code": "#[test]\nfn adds() { assert_eq!(2 + 3, 5); }",
+    "question": "How do you run the tests?",
+    "choices": [
+      "cargo test",
+      "cargo run"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "panic",
+    "title": "Expected panics",
+    "body": "A should_panic test succeeds if the tested code panics.",
+    "code": "#[test]\n#[should_panic]\nfn rejects_zero() { assert!(0 > 0); }",
+    "question": "Does this test pass?",
+    "choices": [
+      "No",
+      "Yes"
+    ],
+    "answer": 1
+  },
+  {
+    "id": "future",
+    "title": "Create a future",
+    "body": "Calling an async function constructs a future. Its body runs when the future is polled.",
+    "code": "async fn answer() -> u8 { 42 }\nlet pending = answer();",
+    "question": "What is pending?",
+    "choices": [
+      "A future",
+      "The integer 42"
+    ],
+    "answer": 0
+  },
+  {
+    "id": "await",
+    "title": "Await a result",
+    "body": "Inside an async function, .await lets the current task yield until the result is ready.",
+    "code": "async fn answer() -> u8 { 42 }\nasync fn read() -> u8 { answer().await }",
+    "question": "What does answer().await produce here?",
+    "choices": [
+      "Another future",
+      "A u8"
+    ],
+    "answer": 1
+  }
+]

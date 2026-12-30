@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { LearnNavigation } from "./LearnNavigation";
 import {
-  ArrowUpRight, Bookmark, Boxes, Braces, Code2, GitBranch, Layers,
-  LayoutGrid, Maximize2, Search, KeyRound, Package, Repeat, X,
+  ArrowUpRight, Bookmark, Boxes, Braces, Code2, GitBranch,
+  Maximize2, Search, KeyRound, Package, Repeat, X,
 } from "lucide-react";
 import { Fleck, type Mode } from "../fleck/Fleck";
 import { ExampleComparison, useExampleMappings } from "./ExampleComparison";
-import { LearnCardSwap, type LearnCard } from "./LearnCardSwap";
+import type { LearnCard } from "./LearnCard";
 import "./example-library.css";
 
 const bookmarkKey = "oxidise.library.bookmarks";
@@ -23,8 +24,8 @@ function readBookmarks(): string[] {
   }
 }
 
-export function ExampleLibrary({ cards, motion, children }: { cards: LearnCard[]; motion: Mode; children: ReactNode }) {
-  const [view, setView] = useState<"Grid" | "Stack">("Grid");
+export function ExampleLibrary({ cards, motion }: { cards: LearnCard[]; motion: Mode }) {
+  const scroll = useRef<HTMLDivElement>(null);
   const [level, setLevel] = useState<typeof levels[number]>("All levels");
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("");
@@ -99,11 +100,11 @@ export function ExampleLibrary({ cards, motion, children }: { cards: LearnCard[]
     </a>;
   }
 
-  function renderCard(card: LearnCard, previewLines = 3) {
+  function renderCard(card: LearnCard) {
     const Icon = card.id === "loops" ? Repeat : icons[card.group] ?? Code2;
     return <div className="example-card" data-topic={card.group} data-example={card.id} key={card.id}
       onClick={event => {
-        if (view === "Grid" && !(event.target as Element).closest("button, a")) setDetail(card);
+        if (!(event.target as Element).closest("button, a")) setDetail(card);
       }}>
       <div className="example-heading">
         <span className="example-icon" aria-hidden="true">{card.id === "arithmetic" ? "ƒ" : <Icon />}</span>
@@ -113,7 +114,7 @@ export function ExampleLibrary({ cards, motion, children }: { cards: LearnCard[]
         </div>
         {bookmark(card)}
       </div>
-      <ExampleComparison card={card} mappings={mappings?.[card.id]} previewLines={previewLines} />
+      <ExampleComparison card={card} mappings={mappings?.[card.id]} previewLines={3} />
       <div className="example-actions">
         <button aria-label={`Compare ${card.title}`} onClick={() => setDetail(card)}>
           <Maximize2 aria-hidden="true" /> Compare
@@ -124,8 +125,7 @@ export function ExampleLibrary({ cards, motion, children }: { cards: LearnCard[]
   }
 
   return <section className="example-library" aria-label="Example library" data-motion={motion}>
-    <div className="library-navigation">
-      {children}
+    <LearnNavigation library onReselect={() => scroll.current?.scrollTo({ top: 0 })}>
       <div className="library-options">
         <span className="example-count" role="status">{visible.length} {visible.length === 1 ? "example" : "examples"}</span>
         <select aria-label="Filter by topic" value={group} onChange={event => setGroup(event.target.value)}>
@@ -136,7 +136,9 @@ export function ExampleLibrary({ cards, motion, children }: { cards: LearnCard[]
           <Bookmark aria-hidden="true" fill={savedOnly ? "currentColor" : "none"} /> Saved
         </button>
       </div>
-    </div>
+    </LearnNavigation>
+    <div ref={scroll} className="library-scroll">
+    <div className="learn-gallery-inner">
     <div className="library-toolbar">
       <label className="example-search">
         <Search aria-hidden="true" />
@@ -147,12 +149,8 @@ export function ExampleLibrary({ cards, motion, children }: { cards: LearnCard[]
       <div role="group" aria-label="Difficulty" className="example-levels">
         {levels.map(item => <button key={item} aria-pressed={level === item} onClick={() => setLevel(item)}>{item}</button>)}
       </div>
-      <div role="group" aria-label="Example layout" className="example-views">
-        <button aria-pressed={view === "Grid"} onClick={() => setView("Grid")}><LayoutGrid /> Grid</button>
-        <button aria-pressed={view === "Stack"} onClick={() => setView("Stack")}><Layers /> Stack</button>
-      </div>
     </div>
-    <div className="library-results" key={view} data-view={view}>
+    <div className="library-results">
       {visible.length === 0 ? <div className="library-empty">
         {surprise && <Fleck preview motion={motion} clip={filter === "fleck" ? "easter-egg" : "teaching"} />}
         <h2>{filter === "fleck" ? "You found Fleck!" : filter === "import this" ? "Readability counts." :
@@ -164,9 +162,9 @@ export function ExampleLibrary({ cards, motion, children }: { cards: LearnCard[]
           setGroup("");
           search.current?.focus();
         }}>Show all examples</button>
-      </div> : view === "Grid" ? <div className="example-grid">{visible.map(card => renderCard(card))}</div> :
-        <LearnCardSwap key={visible.map(card => card.id).join(",")} cards={visible} renderCard={renderCard}
-          onCompare={setDetail} staticMotion={motion === "static"} />}
+      </div> : <div className="example-grid">{visible.map(renderCard)}</div>}
+    </div>
+    </div>
     </div>
     {detail && <dialog ref={dialog} className="example-dialog" aria-labelledby="comparison-title"
       onClose={() => setDetail(null)} onClick={event => {

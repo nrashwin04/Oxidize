@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("the introductory row, difficulty filters and search shortcut work across views", async ({ page }) => {
+test("the introductory row, difficulty filters and search shortcut work in the grid", async ({ page }) => {
   await page.goto("/#/library");
   const titles = page.locator(".example-grid h2");
   await expect(titles.nth(0)).toHaveText("Variables and types");
@@ -23,19 +23,18 @@ test("the introductory row, difficulty filters and search shortcut work across v
   const search = page.getByRole("searchbox");
   await expect(search).toBeFocused();
   await search.fill("borrowing a list");
-  await page.getByRole("button", { name: "Stack", exact: true }).click();
-  await expect(page.locator("[data-front] h2")).toHaveText("Borrowing a list");
+  await expect(titles).toHaveText("Borrowing a list");
   await page.getByRole("button", { name: "Beginner", exact: true }).click();
   await expect(page.getByText("No matching examples")).toBeVisible();
   await page.getByRole("button", { name: "Show all examples" }).click();
   await expect(page.getByRole("button", { name: "All levels" })).toHaveAttribute("aria-pressed", "true");
   await search.fill("Variables and shadowing");
-  await expect(page.locator("[data-front] h2")).toHaveText("Variables and types");
+  await expect(titles).toHaveText("Variables and types");
 });
 
 test("grid previews and full comparisons link statements in both directions", async ({ page }) => {
   await page.goto("/#/library");
-  await expect(page.getByRole("button", { name: "Grid", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".example-grid")).toBeVisible();
   const card = page.locator(".example-card").filter({ hasText: "Borrowing a list" });
   await card.locator('[data-language="rust"] [data-line="6"]').hover();
   await expect(card.locator('[data-language="python"] .linked')).toHaveAttribute("data-line", "4");
@@ -56,7 +55,7 @@ test("grid previews and full comparisons link statements in both directions", as
   await expect(dialog).toHaveCount(0);
 });
 
-test("bookmarks persist and filters are shared by the grid and stack", async ({ page }) => {
+test("bookmarks persist and work with grid filters", async ({ page }) => {
   await page.goto("/#/library");
   const bookmark = page.getByRole("button", { name: "Bookmark Borrowing a list" });
   await bookmark.click();
@@ -67,15 +66,13 @@ test("bookmarks persist and filters are shared by the grid and stack", async ({ 
   await page.getByRole("combobox", { name: "Filter by topic" }).selectOption("Ownership");
   await page.getByRole("searchbox").fill("SCORES.iter def");
   await expect(page.locator(".example-card")).toHaveCount(1);
-  await page.getByRole("button", { name: "Stack", exact: true }).click();
-  await page.locator("[data-front] h2").click();
+  await page.locator(".example-grid h2").click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Bookmark Borrowing a list" }).click();
   await dialog.getByRole("button", { name: "Close comparison" }).click();
   await expect(page.getByText("No saved examples yet")).toBeVisible();
   await page.getByRole("button", { name: "Show all examples" }).click();
   await expect(page.getByRole("searchbox")).toBeFocused();
-  await page.getByRole("button", { name: "Grid", exact: true }).click();
   await expect(page.locator(".example-grid h2").first()).toHaveText("Variables and types");
   await expect(bookmark).toHaveAttribute("aria-pressed", "false");
 });
@@ -99,32 +96,29 @@ test.describe("touch library", () => {
 });
 
 for (const width of [390, 1440]) {
-  test(`card browsing works on library at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 844 });
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/#/library");
-    await page.getByRole("button", { name: "Stack", exact: true }).click();
-    const rail = page.locator(".learn-swap");
-    await expect(rail).toBeVisible();
-    await expect(page.locator(".learn-gallery canvas, .learn-swap img")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Grid", exact: true })).toHaveAttribute("aria-pressed", "false");
-    await expect(page.getByRole("button", { name: "Open playground", exact: true })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Previous card" })).toBeEnabled();
-    const front = (await rail.locator("[data-front]").boundingBox())!;
-    const previous = (await page.getByRole("button", { name: "Previous card" }).boundingBox())!;
-    const next = (await page.getByRole("button", { name: "Next card" }).boundingBox())!;
-    expect(previous.x + previous.width / 2).toBeLessThan(front.x);
-    expect(next.x + next.width / 2).toBeGreaterThan(front.x + front.width);
-    expect(previous.y).toBeCloseTo(next.y, 0);
-    if (width === 1440) expect(front.width).toBeGreaterThan(850);
-    await page.getByRole("button", { name: "Next card" }).click();
-    await expect(rail.locator('[data-front] h2')).toHaveText("For loops");
-    await rail.focus();
-    await page.keyboard.press("ArrowLeft");
-    await expect(rail.locator('[data-front] h2')).toHaveText("Variables and types");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    await rail.locator('[data-front] a').click();
-    await expect(page).toHaveURL(/#\/editor\/example\/shadow$/);
+  test(`Learn navigation stays aligned at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width,height:844});
+    await page.goto("/#/learn");
+    const tabs = page.locator(".learn-destinations button");
+    const bounds = () => tabs.evaluateAll(items => items.map(item => {
+      const {x,y,width,height} = item.getBoundingClientRect();
+      return [x,y,width,height];
+    }));
+    await expect(tabs).toHaveText(["Roadmap","Example library"]);
+    await page.evaluate(() => document.fonts.ready);
+    const initial = await bounds();
+    await tabs.last().click();
+    await expect(page.locator(".example-grid")).toBeVisible();
+    await expect(page.getByRole("button",{name:/^(Grid|Stack)$/})).toHaveCount(0);
+    await expect(page.locator(".gallery-heading")).toHaveCount(0);
+    await expect(page.locator(".learn-gallery")).toHaveCSS("background-color","rgb(15, 21, 33)");
+    expect(await bounds()).toEqual(initial);
+    await page.locator(".library-scroll").evaluate(el => el.scrollTo(0,el.scrollHeight));
+    expect(await bounds()).toEqual(initial);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    await tabs.first().click();
+    await expect(page.locator(".route-board")).toBeVisible();
+    expect(await bounds()).toEqual(initial);
   });
 }
 
@@ -154,107 +148,6 @@ test("landing button badge expands and the icon centers on hover", async ({ page
   await expect(button).toHaveCSS("box-shadow", "none");
 });
 
-test("a full card stays inside the stack area during next and previous swaps", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/#/library");
-  await page.getByRole("button", { name: "Stack", exact: true }).click();
-  const rail = page.locator(".learn-swap");
-  await expect(rail.locator("[data-front] h2")).toHaveText("Variables and types");
-  for (const button of ["Next card", "Previous card"]) {
-    const frames = await rail.evaluate(async (root, buttonName) => {
-      const control = root.parentElement!.querySelector<HTMLButtonElement>(`[aria-label="${buttonName}"]`)!;
-      const card = root.querySelector<HTMLElement>('[data-swap-index="0"]')!;
-      const start = card.getBoundingClientRect().y - root.getBoundingClientRect().y;
-      const endTime = performance.now() + 900;
-      let excursion = 0;
-      let outside = 0;
-      control.click();
-      while (performance.now() < endTime) {
-        await new Promise(requestAnimationFrame);
-        if (getComputedStyle(card).visibility === "hidden") continue;
-        const bounds = root.getBoundingClientRect();
-        const { top, bottom, left, right } = card.getBoundingClientRect();
-        excursion = Math.max(excursion, top - bounds.top - start);
-        outside = Math.max(outside, bounds.top - top, bottom - bounds.bottom, bounds.left - left, right - bounds.right);
-      }
-      return { excursion, outside };
-    }, button);
-    expect(frames.excursion).toBeGreaterThan(85);
-    expect(frames.outside).toBeLessThanOrEqual(1);
-  }
-  await expect(rail.locator("[data-front] h2")).toHaveText("Variables and types");
-});
-
-test("wheel scroll swaps cards", async ({ page }) => {
-  await page.goto("/#/library");
-  await page.getByRole("button", { name: "Stack", exact: true }).click();
-  const rail = page.locator(".learn-swap");
-  await rail.hover();
-  await page.mouse.wheel(0, 500);
-  await expect(rail.locator('[data-front] h2')).toHaveText("For loops");
-});
-
-test("example cards follow a longer drag and return under the stack", async ({ page }) => {
-  await page.goto("/#/library");
-  await page.getByRole("button", { name: "Stack", exact: true }).click();
-  const rail = page.getByRole("region", { name: "Example card stack" });
-  const outgoing = rail.locator('[data-swap-index="0"]');
-  const start = (await outgoing.boundingBox())!;
-  const fromX = start.x + start.width / 2;
-  const fromY = start.y + 75;
-  await page.mouse.move(fromX, fromY);
-  await page.mouse.down();
-  await page.mouse.move(fromX - 105, fromY + 95, { steps: 12 });
-  await expect.poll(async () => start.x - (await outgoing.boundingBox())!.x).toBeGreaterThan(65);
-  await expect.poll(async () => (await outgoing.boundingBox())!.y - start.y).toBeGreaterThan(60);
-  await page.mouse.up();
-
-  const motion = await rail.evaluate(async root => {
-    const card = root.querySelector<HTMLElement>('[data-swap-index="0"]')!;
-    let outside = 0;
-    let frontLayer = false;
-    let backLayer = false;
-    const end = performance.now() + 950;
-    while (performance.now() < end) {
-      await new Promise(requestAnimationFrame);
-      const style = getComputedStyle(card);
-      if (style.visibility === "hidden") continue;
-      const area = root.getBoundingClientRect();
-      const face = card.getBoundingClientRect();
-      outside = Math.max(outside, area.left - face.left, face.right - area.right, area.top - face.top, face.bottom - area.bottom);
-      frontLayer ||= Number(style.zIndex) >= 1000;
-      backLayer ||= Number(style.zIndex) < 1000;
-    }
-    return { outside, frontLayer, backLayer };
-  });
-  expect(motion.outside).toBeLessThanOrEqual(1);
-  expect(motion.frontLayer && motion.backLayer).toBe(true);
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(rail.locator("[data-front] h2")).toHaveText("For loops");
-});
-
-test("an exposed card moves to the front and its link opens the example", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#/library");
-  await page.getByRole("button", { name: "Stack", exact: true }).click();
-  const side = page.locator('.card-swap-slot[data-swap-index="1"]');
-  await expect(side).toBeVisible();
-  const exposedPoint = () => side.evaluate(card => {
-    const { top, right, bottom, left } = card.getBoundingClientRect();
-    for (let y = top + 5; y < Math.min(bottom, innerHeight); y += 6) {
-      for (let x = left + 5; x < Math.min(right, innerWidth); x += 6) {
-        if (card.contains(document.elementFromPoint(x, y))) return { x, y };
-      }
-    }
-    return null;
-  });
-  await expect.poll(exposedPoint).not.toBeNull();
-  const point = await exposedPoint();
-  await page.mouse.click(point!.x, point!.y);
-  await expect(page.locator('[data-front] h2')).toHaveText("For loops");
-  await page.getByRole("link", { name: /Open in editor: For loops/ }).click();
-  await expect(page).toHaveURL(/#\/editor\/example\/loops$/);
-});
 
 test("the landing logo stays sharp and visible on hover", async ({ page }) => {
   await page.goto("/");
@@ -436,7 +329,7 @@ test("library cards open the IDE and only link existing topics", async ({ page }
   await expect(page).toHaveURL(/#\/editor\/example\/borrowing$/);
   await expect(page.locator(".python .view-lines")).toContainText("total");
   await page.getByRole("link", { name: "Related topics" }).click();
-  await expect(page.getByRole("heading", { name: "Borrowing a list" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "References and Borrowing" })).toBeVisible();
   await page.goto("/#/library");
   await page.getByRole("searchbox", { name: "Search examples" }).fill("frozenset");
   await page.getByRole("button", { name: "Compare Sets and frozen sets" }).click();
@@ -458,17 +351,16 @@ for (const width of [390, 1440]) {
     await expect(page.locator(".placeholder").first()).toBeVisible();
     if (width === 390) await page.getByRole("button", { name: "Open menu" }).click();
     await page.getByRole("button", { name: "Learn Rust" }).click();
+    await page.getByRole("button", {name:"Search topics"}).click();
     const search = page.getByRole("searchbox", { name: "Search topics" });
     await search.fill("no matching lesson");
     await expect(page.getByRole("status")).toHaveText(/No topics found/);
     await search.fill("Borrowing a list");
-    const roadmap = page.getByRole("region", { name: "Learn Rust roadmap" });
-    await expect(roadmap.getByRole("heading")).toHaveText("Ownership");
-    await expect(roadmap.getByRole("link")).toHaveCount(1);
-    const tab = page.getByRole("button", { name: "Topics", exact: true });
-    expect(await tab.evaluate(el => getComputedStyle(el, "::after").content)).toBe("none");
+    const results = page.getByRole("dialog");
+    await expect(results.getByRole("link")).toHaveCount(1);
+    await expect(results.getByText("Understanding Ownership")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    await page.getByRole("link", { name: /Borrowing a list/ }).click();
+    await results.getByRole("link", { name: /References and Borrowing/ }).click();
     if (width !== 390) {
       await page.getByRole("button", { name: "Collapse sidebar" }).click();
       await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
@@ -482,7 +374,7 @@ test("reading all sections marks a topic complete on the roadmap", async ({ page
   await page.setViewportSize({ width: 390, height: 640 });
   await page.goto("/#/learn/borrowing");
   const article = page.locator(".book article");
-  await expect(article.getByRole("heading", { name: "Borrowing a list" })).toBeVisible();
+  await expect(article.getByRole("heading", { name: "References and Borrowing" })).toBeVisible();
   await article.evaluate(element => element.scrollTo(0, element.scrollHeight));
   await expect(article.getByRole("button", { name: "Mark complete" })).toBeVisible();
   await page.waitForTimeout(1150);
@@ -497,12 +389,14 @@ test("reading all sections marks a topic complete on the roadmap", async ({ page
   });
   await expect(article.getByRole("button", { name: "Completed" })).toBeVisible();
   await page.goto("/#/learn");
-  const roadmap = page.getByRole("region", { name: "Learn Rust roadmap" });
-  await expect(roadmap.getByRole("heading", { level: 2 })).toHaveCount(4);
-  await expect(roadmap.getByText("1 of 19 topics complete")).toBeVisible();
-  await expect(roadmap.getByRole("link", { name: "Borrowing a list Complete" })).toBeVisible();
-  await page.reload();
-  await expect(roadmap.getByRole("link", { name: "Borrowing a list Complete" })).toBeVisible();
+  for (const action of ["open", "reload"]) {
+    if (action === "reload") await page.reload();
+    await page.getByRole("button", {name:/Chapter 4, Understanding Ownership/}).click();
+    const panel=page.getByRole("dialog");
+    await expect(panel.getByText("1 of 3 subtopics complete")).toBeVisible();
+    await expect(panel.getByRole("link", {name:/References and Borrowing/}).locator('[aria-label=Complete]')).toBeVisible();
+    await expect(panel.getByText("Complete chapter")).toHaveCount(0);
+  }
 });
 
 for (const width of [390, 1440]) {
@@ -510,13 +404,13 @@ for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/#/learn/borrowing");
     await expect(
-      page.getByRole("heading", { name: "Borrowing a list" }),
+      page.getByRole("heading", { name: "References and Borrowing" }),
     ).toBeVisible();
     if (width === 390) {
-      await page.getByLabel("Choose topic").selectOption("maps");
+      await page.getByLabel("Choose topic").selectOption("ch08-03-hash-maps");
     } else {
       await page.getByLabel("Search topics").fill("dict");
-      await page.getByRole("link", { name: /Typed dictionaries/ }).click();
+      await page.getByRole("link", { name: /Storing Keys with Associated Values/ }).click();
     }
     await expect(page.locator(".book-code").first()).toContainText("Ashwin");
     await page.getByText("Show answer").click();

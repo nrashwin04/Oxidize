@@ -61,7 +61,6 @@ function App() {
   );
   const [route, setRoute] = useState(location.hash);
   const [lessonFocus, setLessonFocus] = useState(false);
-  const [compactHeader, setCompactHeader] = useState(false);
   const reading = route === "#/learn" || route.startsWith("#/learn/") || route === "#/library";
   const landing = route === "" || route === "#/";
   const [openingEditor, setOpeningEditor] = useState(false);
@@ -86,7 +85,6 @@ function App() {
     window.addEventListener("hashchange", follow);
     return () => window.removeEventListener("hashchange", follow);
   }, []);
-  useEffect(() => { setCompactHeader(false); }, [route]);
   useEffect(() => {
     sessionStorage.setItem("editor", learning ? "example" : "draft");
     sessionStorage.setItem("lesson", example.id);
@@ -367,7 +365,7 @@ function App() {
         }
       }}
     >
-      {!landing && <header className={compactHeader ? "compact" : ""}>
+      {!landing && <header>
         <a className="brand" href="#/">
           <img src={`${import.meta.env.BASE_URL}oxidise-lockup.png`} width={1094} height={291} alt="Oxidise" />
         </a>
@@ -454,7 +452,7 @@ function App() {
           }}
         />
       )}
-      {(route === "#/learn" || route === "#/library") && <LearnIndex key={route} initialLibrary={route === "#/library"} motion={mode} onCompact={setCompactHeader} />}
+      {(route === "#/learn" || route === "#/library") && <LearnIndex key={route} initialLibrary={route === "#/library"} motion={mode} />}
       {reading && route.startsWith("#/learn/") && (
         <Learn
           id={route.slice(8)}

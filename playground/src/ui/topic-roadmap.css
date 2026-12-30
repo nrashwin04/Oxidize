@@ -1,72 +1,537 @@
-.topic-roadmap { position: relative; margin-top: 18px; }
-.roadmap-progress { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
-.roadmap-layout { position: relative; isolation: isolate; max-width: 980px; margin-inline: auto; }
-.roadmap-layout::before {
-  content: "";
+.roadmap, .learn-gallery.library {
+  --learning-canvas: #0f1521;
+  --learning-bar: #121923;
+  --learning-line: #2b3443;
+  --learning-selected: #283344;
+  color: #e2e8f0;
+}
+.roadmap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--learning-bar);
+}
+.route-tabs,
+.route-info,
+.route-progress,
+.chapter-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.route-tabs,
+.route-info {
+  padding: 12px clamp(16px, 3vw, 48px);
+  border-bottom: 1px solid var(--learning-line);
+}
+.route-tabs {
+  flex: none;
+  background: var(--learning-bar);
+}
+.learn-destinations {
+  display:flex;
+  flex:none;
+  gap:inherit;
+}
+.route-tabs .learn-destinations button:hover:not(:disabled) {
+  transform:none;
+  box-shadow:none;
+}
+.learn-destinations button, .route-tabs > button {
+  color: #b6c2d4;
+  padding: 9px 15px;
+  height: 36px;
+}
+.route-tabs [aria-current] {
+  background: var(--learning-selected);
+  color: white;
+}
+.route-progress {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+}
+.route-progress progress {
+  width: clamp(90px, 11vw, 180px);
+  height: 6px;
+  appearance: none;
+  border: none;
+  border-radius: 4px;
+  background: #303a4c;
+  overflow: hidden;
+  --fill: var(--accent);
+}
+.mastered .route-progress progress {
+  --fill: #fbbf24;
+}
+.route-progress progress::-webkit-progress-bar {
+  background: #303a4c;
+}
+.route-progress progress::-webkit-progress-value {
+  background: var(--fill);
+  transition: width 0.4s;
+}
+.route-progress progress::-moz-progress-bar {
+  background: var(--fill);
+}
+.route-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background-color: var(--learning-canvas);
+  background-image:
+    linear-gradient(#ffffff08 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+  background-size: 24px 24px;
+  container-type: inline-size;
+}
+.route-board {
+  position: relative;
+  height: 100%;
+  min-height: 756px;
+  overflow: hidden;
+}
+.map-track {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background: repeating-linear-gradient(transparent 0 31px, var(--line) 31px 32px);
-  mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
-  opacity: 0.3;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
+  shape-rendering: crispEdges;
+  --arrow: #8296b1;
 }
-.roadmap-trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.roadmap-trail path { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 8 6; stroke-linecap: round; opacity: 0.65; }
-.roadmap-list { position: relative; margin: 0; padding: 0 12px; list-style: none; }
-.roadmap-milestone { display: flex; justify-content: flex-start; --roadmap-accent: var(--accent); --roadmap-tilt: -2deg; }
-.roadmap-milestone + .roadmap-milestone { margin-top: -64px; }
-.roadmap-milestone:nth-child(even) { justify-content: flex-end; --roadmap-tilt: 2deg; }
-.roadmap-milestone[data-theme="1"] { --roadmap-accent: var(--learn-blue); }
-.roadmap-milestone[data-theme="2"] { --roadmap-accent: var(--learn-keyword); }
-.roadmap-milestone[data-theme="3"] { --roadmap-accent: var(--cyan); }
-.roadmap-board {
-  box-sizing: border-box;
-  width: min(45%, 420px);
-  padding: 9px;
-  border: 1px solid var(--line);
-  border-radius: 23px;
-  background: var(--chrome);
-  box-shadow: 0 12px 24px var(--learn-shadow);
-  transform: rotate(var(--roadmap-tilt));
+.map-track .iron {
+  --track: #384a61;
+  --rim: #253246;
 }
-.roadmap-pin { width: 28px; height: 28px; margin: 6px auto 10px; color: var(--roadmap-accent); }
-.roadmap-pin svg { width: 100%; height: 100%; fill: color-mix(in srgb, var(--roadmap-accent) 35%, transparent); }
-.roadmap-note {
-  padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--roadmap-accent) 28%, var(--line));
-  border-radius: 15px;
-  background: color-mix(in srgb, var(--roadmap-accent) 8%, var(--chrome));
+.map-track .copper {
+  --track: #f48c40;
+  --rim: #b9511b;
+  --arrow: #ffe2b0;
 }
-.roadmap-number { color: var(--roadmap-accent); font: 650 28px/1 var(--mono); }
-.roadmap-note h2 { margin: 8px 0 5px; color: var(--learn-title); font-size: clamp(21px, 3vw, 27px); }
-.roadmap-note p { margin: 0 0 14px; color: var(--learn-sidebar-text); font-size: 14px; line-height: 1.45; }
-.roadmap-lessons { margin: 0; padding: 0; list-style: none; }
-.roadmap-lessons a {
+.map-track .oxide {
+  --track: #c44b20;
+  --rim: #8f2c14;
+  --arrow: #ffbb7f;
+}
+.map-track .deep {
+  --track: #923829;
+  --rim: #5a2019;
+  --arrow: #dc875a;
+}
+.map-track .steel {
+  --track: #e2e8f0;
+  --rim: #fbbf24;
+  --arrow: #475569;
+}
+.roadmap button.route-stop,
+.roadmap .route-board button.route-stop:hover {
+  position: absolute;
+  display: block;
+  translate: -50% -50%;
+  padding: 0;
+  background: none;
+  border-radius: 50%;
+  color: white;
+  transform: none;
+  box-shadow: none;
+  transition: none;
+}
+.map-disc,
+.map-disc svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.map-disc {
+  position: relative;
+  container-type: inline-size;
+}
+.map-disc b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 800 37cqw/1 var(--mono);
+  letter-spacing: -0.055em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px #0b101a;
+}
+.map-disc .map-check {
+  position: absolute;
+  width: 36%;
+  height: 32%;
+  top: 0;
+  right: -2%;
+}
+.route-caption {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  top: calc(100% + 10px);
+  width: var(--label);
+  font:
+    600 clamp(12px, 0.94vw, 15px)/1.3 "Inter Variable",
+    sans-serif;
+  color: #cbd5e1;
+  white-space: normal;
+  text-wrap: balance;
+}
+.route-stop:hover .map-disc,
+.route-stop:focus-visible .map-disc {
+  filter: brightness(1.26);
+}
+.route-stop[aria-current] .route-caption {
+  color: #ffb451;
+}
+.map-disc.active {
+  filter: drop-shadow(0 0 10px #ff980041);
+}
+.map-disc.active:after,
+.map-disc.steel:after {
+  content: "";
+  position: absolute;
+  right: 7%;
+  bottom: 13%;
+  width: 22%;
+  aspect-ratio: 1;
+  background: #fff7af;
+  clip-path: polygon(
+    40% 0,
+    60% 0,
+    60% 35%,
+    100% 35%,
+    100% 60%,
+    60% 60%,
+    60% 100%,
+    40% 100%,
+    40% 60%,
+    0 60%,
+    0 35%,
+    40% 35%
+  );
+}
+.route-next {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: calc(100% + 3px);
+  background: #ffbd41;
+  color: #211506;
+  font-size: 10px;
+  border-radius: 10px;
+  padding: 3px 7px;
+  font-weight: 800;
+}
+.route-next.flip {
+  left: auto;
+  right: calc(100% + 3px);
+}
+.route-fleck {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+  z-index: 2;
+  background: var(--walk-sheet) no-repeat;
+  background-size: 800% 200%;
+}
+.route-fleck.standing {
+  background-image: none;
+}
+.route-fleck canvas {
+  display: none;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.route-fleck.standing canvas {
+  display: block;
+}
+.map-crown {
+  position: absolute;
+  width: 24%;
+  height: 12%;
+  top: 15%;
+  left: 38%;
+  background: #ffd23a;
+  clip-path: polygon(
+    0 10%,
+    30% 50%,
+    50% 0,
+    70% 50%,
+    100% 10%,
+    90% 100%,
+    10% 100%
+  );
+}
+.route-info {
+  border-top: 1px solid #2b3443;
+  border-bottom: none;
+  min-height: 90px;
+  gap: 22px;
+}
+.route-info strong,
+.chapter-head strong {
+  color: var(--accent);
+  margin-right: 16px;
+}
+.route-info b {
+  font-size: 16px;
+}
+.route-info p {
+  font-size: 13px;
+  margin: 7px 0 0;
+  color: #b0bed2;
+  line-height: 1.4;
+}
+.route-count {
+  margin-left: auto;
+  font-size: 13px;
+  color: #b9c7d9;
+}
+.roadmap .map-action,
+.roadmap .map-action:hover {
+  background: #ff9852;
+  color: #1a120d;
+  font-weight: 650;
+  padding: 13px 18px;
+}
+.roadmap .map-action:hover {
+  background: #ffaf79;
+}
+.chapter-panel {
+  padding: 0;
+  width: min(520px, 94vw);
+  max-height: 85dvh;
+  background: #161e2a;
+  border-color: #334052;
+}
+.chapter-panel article {
+  padding: 22px;
+}
+.chapter-head {
+  justify-content: space-between;
+}
+.chapter-panel p {
+  line-height: 1.6;
+  color: #bbc7d8;
+}
+.chapter-panel pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #0f1521;
+  font: 13px/1.65 var(--mono);
+}
+.chapter-panel input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #47556b;
+  background: #0f1521;
+  border-radius: 5px;
+  margin: 12px 0;
+}
+.chapter-panel .subtopic {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 8px;
+  border-bottom: 1px solid #303948;
+  color: #e2e8f0;
+  text-decoration: none;
+  width: 100%;
+  white-space: normal;
+  text-align: left;
+  justify-content: flex-start;
+}
+.subtopic small {
+  display: block;
+  color: #aab8ca;
+  margin-top: 4px;
+}
+.subtopic svg:last-child {
+  margin-left: auto;
+}
+.subtopic svg[aria-label] {
+  color: #9cce87;
+}
+.chapter-panel .subtopic:hover,
+.subtopic[aria-pressed="true"] {
+  background: #253244;
+}
+.chapter-panel .map-action {
+  margin-top: 18px;
+  width: 100%;
+}
+@container (width < 900px) {
+  .route-board {
+    min-height: 1568px;
+  }
+  .route-caption {
+    font-size: 12px;
+  }
+  .route-next {
+    display: none;
+  }
+}
+@container (width < 450px) {
+  .route-board {
+    min-height: 2044px;
+  }
+}
+.route-caption,
+.route-info,
+.chapter-panel {
+  overflow-wrap: anywhere;
+}
+.route-info > div {
+  min-width: 0;
+}
+.route-info b {
+  line-height: 1.35;
+}
+.book-appendix {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: #b6c2d4;
+  text-decoration: none;
+}
+.book-appendix:hover {
+  text-decoration: underline;
+}
+@media (max-width: 410px) {
+  .route-tabs {
+    gap: 4px;
+    padding: 8px;
+  }
+  .route-tabs button {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .book-appendix {
+    font-size: 12px;
+  }
+  .route-tabs .book-appendix svg {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .route-tabs,
+  .route-info {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 10px 12px;
+  }
+  .learn-destinations button, .route-tabs > button {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .route-tabs > button {
+    margin-left: auto;
+  }
+  .route-progress {
+    width: 100%;
+    font-size: 12px;
+    padding: 4px;
+  }
+  .route-progress progress {
+    flex: 1;
+  }
+  .route-info > div {
+    width: 100%;
+  }
+  .route-info b {
+    font-size: 14px;
+  }
+  .route-info p {
+    font-size: 12px;
+    margin-top: 3px;
+  }
+  .roadmap .route-info .map-action {
+    font-size: 12px;
+    margin-left: auto;
+    padding: 11px;
+  }
+  .route-count {
+    margin: 0;
+    font-size: 12px;
+    padding: 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .restoring .map-track > g:not(.old-track),
+  .restoring .route-stop {
+    animation-name: clean-steel;
+    animation-duration: 0.58s;
+    animation-fill-mode: both;
+  }
+  .old-track {
+    animation: wipe 1.15s linear both;
+  }
+  .old-face {
+    position: absolute;
+    inset: 0;
+    animation: fade-rust 0.35s both;
+    animation-delay: inherit;
+  }
+  @keyframes wipe {
+    from {
+      clip-path: inset(0);
+    }
+    to {
+      clip-path: inset(0 0 0 100%);
+    }
+  }
+  @keyframes fade-rust {
+    to {
+      opacity: 0;
+    }
+  }
+  .mastered:not(.still) .map-disc:after,
+  .roadmap:not(.still) .map-disc.active:after {
+    animation: glint 2.4s infinite;
+  }
+}
+@keyframes clean-steel {
+  0% {
+    filter: none;
+  }
+  60% {
+    filter: brightness(1.9);
+  }
+  100% {
+    filter: none;
+  }
+}
+@keyframes glint {
+  0%,
+  70%,
+  100% {
+    opacity: 0.45;
+  }
+  85% {
+    opacity: 1;
+  }
+}
+
+.quiz-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 9px 0;
-  border-top: 1px solid color-mix(in srgb, var(--roadmap-accent) 25%, var(--line));
-  color: var(--learn-title);
-  text-decoration: none;
-  font-size: 14px;
-  line-height: 1.35;
 }
-.roadmap-lessons a:hover { color: var(--roadmap-accent); }
-.roadmap-lessons a:focus-visible { outline: 2px solid var(--roadmap-accent); outline-offset: 3px; }
-.roadmap-lessons a > svg { color: var(--roadmap-accent); }
-.roadmap-complete { display: flex; align-items: center; gap: 4px; color: var(--green); font-size: 12px; }
-.roadmap-complete svg { width: 14px; height: 14px; }
-@media (prefers-reduced-motion: no-preference) {
-  .topic-roadmap:not([data-motion="static"]) .roadmap-trail path { animation: roadmap-trace 3s linear infinite; }
-  @keyframes roadmap-trace { to { stroke-dashoffset: -28; } }
+.quiz-title canvas {
+  width: 72px;
+  height: 72px;
 }
-@media (max-width: 760px) {
-  .roadmap-list { padding-inline: 0; }
-  .roadmap-milestone, .roadmap-milestone:nth-child(even) { justify-content: center; }
-  .roadmap-milestone + .roadmap-milestone { margin-top: 22px; }
-  .roadmap-board { width: min(100%, 480px); transform: none; }
-  .roadmap-lessons a { min-height: 44px; }
+.chapter-panel h2 {
+  font-size: 20px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .old-track,
+  .old-face {
+    display: none;
+  }
 }

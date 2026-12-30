@@ -55,8 +55,9 @@ test("empty playground, Error Lens, repairs, undo, learn and draft isolation", a
   await p.keyboard.press("Control+.");
   await expectPrediction(p, "hello");
   await btn(p, "Learn Rust").click();
-  await p.getByLabel("Search topics").fill("Borrowing a list");
-  await p.getByRole("link", { name: "Borrowing a list" }).click();
+  await p.getByRole("button",{name:/Chapter 4, Understanding Ownership/}).click();
+
+  await p.getByRole("link", { name: /References and Borrowing/ }).click();
   await btn(p,"Open in Playground").click();
   await btn(p, "Output").click();
   await expect(p.getByText("Saved verification")).toBeVisible();

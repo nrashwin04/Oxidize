@@ -96,58 +96,6 @@
   min-width: 0;
 }
 .gallery-search:focus-within { border-color: var(--cyan); }
-.learn-card-stack { position: relative; min-width: 0; }
-.card-swap.learn-swap {
-  --card-swap-surface: var(--chrome);
-  --card-swap-text: var(--learn-title);
-  --card-swap-border: var(--line);
-  --card-swap-shade: var(--bg);
-  --card-swap-focus: var(--cyan);
-  height: auto;
-  overflow: visible;
-  isolation: isolate;
-}
-.learn-swap .card-swap-sizer > span { margin-inline: auto; }
-.learn-swap-card { display: flex; flex-direction: column; }
-.learn-card-stack .learn-swap-arrow {
-  position: absolute;
-  z-index: 1;
-  top: 37%;
-  translate: 0 -50%;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--chrome);
-}
-.learn-swap-prev { left: 0; }
-.learn-swap-next { right: 0; }
-.learn-swap-position { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (max-width: 560px) {
-  .learn-card-stack .learn-swap-arrow { width: 36px; height: 44px; }
-}
-.gallery-tabs {
-  position: relative;
-  display: flex;
-  gap: 8px;
-  margin: 0 0 18px;
-  border-bottom: 1px solid var(--line);
-  width: max-content;
-  max-width: 100%;
-}
-.gallery-tabs button { width: 145px; }
-.gallery-tabs .active { color: var(--accent); }
-.tab-indicator {
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  width: calc((100% - 8px) / 2);
-  height: 2px;
-  background: var(--accent);
-  transition: transform 220ms cubic-bezier(.2,.8,.2,1);
-}
-.library-selected .tab-indicator { transform: translateX(calc(100% + 8px)); }
 .library-result {
   margin-top: 22px;
   padding: 18px;
@@ -280,6 +228,14 @@
 .book-index a:hover,.book-index summary:hover {background:#ffffff08;text-decoration:none}
 .book-index a[aria-current] {background:#ff985233;color:white;border-color:var(--accent)}
 .book-index p {padding:12px}
+.chapter-reading{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:12px 1.1em;border-block:1px solid var(--line)}
+.chapter-reading .lesson-reference{margin:0;padding:0;border:none}
+.chapter-reading [aria-current]{color:var(--accent)}
+.book-index summary,.book-index a,.book-title,.lesson-footer a,.lesson-changes,.book-task{overflow-wrap:anywhere;white-space:normal}
+.book-task pre,.lesson-changes pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;background:#181d26;font:13px/1.6 var(--mono)}
+.book-task .outline{white-space:normal;margin:6px 8px 6px 0}
+.book-task [aria-pressed=true]{border-color:var(--accent)}
+.lesson-changes li{margin-bottom:8px}
 .book article {padding:0;overflow:auto;min-width:0;outline:none;background:#222731;scrollbar-width:thin;scrollbar-color:#464d59 transparent}
 .book-inner {max-width:1600px;margin:auto}
 .book-title {padding:1.45em var(--inset) 2.65em;background:#1f232b}

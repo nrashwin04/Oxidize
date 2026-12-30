@@ -3,7 +3,7 @@ import { Link2 } from "lucide-react";
 import type { Mapping, Reply, Side } from "../engine/types";
 import { Language, CopyButton, Steps } from "./controls";
 import { codeLines, covers } from "./Learn";
-import type { LearnCard } from "./LearnCardSwap";
+import type { LearnCard } from "./LearnCard";
 
 // Reuse a single engine for the library. Only link spans for the exact recorded Rust.
 export function useExampleMappings(cards: LearnCard[]) {

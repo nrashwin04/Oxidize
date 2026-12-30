@@ -1,0 +1,137 @@
+{
+  "image": "Fleck-Walk.png",
+  "width": 384,
+  "height": 96,
+  "cellWidth": 48,
+  "cellHeight": 48,
+  "columns": 8,
+  "rows": 2,
+  "animations": {
+    "walk-right": {
+      "row": 0,
+      "loop": true,
+      "frameCount": 8,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 48,
+          "h": 48,
+          "durationMs": 170
+        },
+        {
+          "x": 48,
+          "y": 0,
+          "w": 48,
+          "h": 48,
+          "durationMs": 130
+        },
+        {
+          "x": 96,
+          "y": 0,
+          "w": 48,
+          "h": 48,
+          "durationMs": 170
+        },
+        {
+          "x": 144,
+          "y": 0,
+          "w": 48,
+          "h": 48,
+          "durationMs": 130
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 48,
+          "h": 48,
+          "durationMs": 170
+        },
+        {
+          "x": 240,
+          "y": 0,
+          "w": 48,
+          "h": 48,
+          "durationMs": 130
+        },
+        {
+          "x": 288,
+          "y": 0,
+          "w": 48,
+          "h": 48,
+          "durationMs": 170
+        },
+        {
+          "x": 336,
+          "y": 0,
+          "w": 48,
+          "h": 48,
+          "durationMs": 130
+        }
+      ]
+    },
+    "walk-left": {
+      "row": 1,
+      "loop": true,
+      "frameCount": 8,
+      "frames": [
+        {
+          "x": 0,
+          "y": 48,
+          "w": 48,
+          "h": 48,
+          "durationMs": 170
+        },
+        {
+          "x": 48,
+          "y": 48,
+          "w": 48,
+          "h": 48,
+          "durationMs": 130
+        },
+        {
+          "x": 96,
+          "y": 48,
+          "w": 48,
+          "h": 48,
+          "durationMs": 170
+        },
+        {
+          "x": 144,
+          "y": 48,
+          "w": 48,
+          "h": 48,
+          "durationMs": 130
+        },
+        {
+          "x": 192,
+          "y": 48,
+          "w": 48,
+          "h": 48,
+          "durationMs": 170
+        },
+        {
+          "x": 240,
+          "y": 48,
+          "w": 48,
+          "h": 48,
+          "durationMs": 130
+        },
+        {
+          "x": 288,
+          "y": 48,
+          "w": 48,
+          "h": 48,
+          "durationMs": 170
+        },
+        {
+          "x": 336,
+          "y": 48,
+          "w": 48,
+          "h": 48,
+          "durationMs": 130
+        }
+      ]
+    }
+  }
+}
