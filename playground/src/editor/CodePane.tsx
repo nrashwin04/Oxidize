@@ -5,7 +5,7 @@ import {
   useImperativeHandle,
   type Ref,
 } from "react";
-import { monaco } from "./setup";
+import { monaco, editorTheme } from "./setup";
 import type { Diagnostic, Position, Side, Span } from "../engine/types";
 
 import { attachLens } from "./lens";
@@ -72,7 +72,7 @@ export function CodePane(props: Props) {
       value: text,
       language: side,
       ariaLabel: side === "python" ? "Python source" : "Generated Rust",
-      theme: "oxide",
+      theme: editorTheme(),
       readOnly: side === "rust",
       domReadOnly: side === "rust",
       automaticLayout: true,

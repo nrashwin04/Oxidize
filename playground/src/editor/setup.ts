@@ -92,5 +92,31 @@ monaco.editor.defineTheme("oxide", {
     }).map(([token, foreground]) => ({ token, foreground })),
   ],
 });
+monaco.editor.defineTheme("oxide-light", {
+  base: "vs",
+  inherit: true,
+  colors: {
+    "editor.foreground": "#192d43",
+    "editor.selectionBackground": "#b7d9fa",
+    "editorCursor.foreground": "#a13c12",
+    "editorError.foreground": "#ad2142",
+  },
+  rules: [
+    { token: "comment", foreground: "526379" },
+    { token: "string", foreground: "146337" },
+    { token: "identifier.python", foreground: "10549a" },
+    { token: "identifier.rust", foreground: "913810" },
+    { token: "function.python", foreground: "734007" },
+    { token: "function.rust", foreground: "913810" },
+    { token: "keyword", foreground: "78318c" },
+    { token: "type", foreground: "006470" },
+    { token: "number", foreground: "814c04" },
+    { token: "operator", foreground: "192d43" },
+  ],
+});
+export const editorTheme = () => document.documentElement.dataset.theme === "light" ? "oxide-light" : "oxide";
+const themeObserver = new MutationObserver(() => monaco.editor.setTheme(editorTheme()));
+themeObserver.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+if (import.meta.hot) import.meta.hot.dispose(() => themeObserver.disconnect());
 document.fonts.ready.then(() => monaco.editor.remeasureFonts());
 export { monaco };

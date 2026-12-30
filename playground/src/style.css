@@ -47,8 +47,8 @@ button {
   white-space: nowrap;
 }
 button:hover:not(:disabled) {
-  color: #fff;
-  background: #ffffff0c;
+  color: var(--hover-text, #fff);
+  background: var(--hover-bg, #ffffff0c);
 }
 button {
   transition: background-color 160ms ease, color 160ms ease, transform 160ms cubic-bezier(.2,.8,.2,1), box-shadow 160ms ease;

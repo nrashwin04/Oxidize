@@ -4,6 +4,10 @@ Updated 30 December 2026. Start with this file and the latest checkpoint in [PRO
 
 ## Release
 
+**30 December 2026 · Light mode release.** Dark remains the default. The pixel moon and sun show the active theme. The 44 px switch sits at the landing page’s upper right, beside Share on desktop and between Download and Share on mobile when both actions are present. Ashwin dropped the split-logo toggle. Keep the original wordmark interactions. Start coding stays yellow in dark mode and turns blue with yellow accents in light mode.
+
+The switch stores `oxidise.theme` locally. The center band expands vertically over 700 ms. Reduced motion, static Fleck or missing View Transitions skip the page wipe. The palette in playground/src/theme.css and Monaco’s oxide-light theme preserve the two code surfaces. The production build, offline checks, map checks and 64 Edge tests passed. Verified phone touch, desktop dialogs and the fallback. Pages status pending at commit time. The previous deployed revision was [5a81206](https://github.com/nrashwin04/oxidise/commit/5a81206).
+
 **30 December 2026 · Mobile, contrast and bookmarks.** Local changes verified for main on top of f7d4a00. Pages status pending at commit time. On narrow phones New and Open use labeled icons so Run stays visible. The lesson reader has previous and next controls in both files, stronger syntax contrast and a darker selection. Compact roadmap captions keep full chapter names in the panel and accessible labels. Card previews wrap on phones. If bookmarks cannot persist, the library reports whether they survive a reload in the same tab or only navigation within the current page.
 
 [GitHub Pages deployed the mobile release](https://github.com/nrashwin04/oxidise/actions/runs/52703835229). Live checks at 320, 390 and 440 px confirmed the two-row header and 96 px Fleck canvas.

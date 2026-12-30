@@ -49,6 +49,8 @@ import { LearnIndex } from "./ui/LearnIndex";
 import { Welcome } from "./ui/Welcome";
 import { lessons } from "./ui/topics";
 import { readShare, shareUrl } from "./ui/share";
+import { AnimatedThemeToggleButton } from "./components/ui/animated-theme-toggle-button";
+import "./theme.css";
 const panels = {
   Explain: Lightbulb,
   Memory: MemoryStick,
@@ -370,6 +372,15 @@ function App() {
         }
       }}
     >
+      <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
+        <filter id="wordmark-ink" colorInterpolationFilters="sRGB">
+          <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 8 0 0 -6.25" result="letters" />
+          <feFlood floodColor="#172f49" />
+          <feComposite in2="letters" operator="in" />
+          <feComposite in2="SourceGraphic" operator="atop" />
+        </filter>
+      </svg>
+      {landing && <AnimatedThemeToggleButton still={mode === "static"} />}
       {!landing && <header>
         <a className="brand" href="#/">
           <img src={lockup} width={1094} height={291} alt="Oxidise" />
@@ -413,6 +424,7 @@ function App() {
               <Download />
             </button>
           )}
+          <AnimatedThemeToggleButton still={mode === "static"} />
           {!reading && !landing && (
             <button
               className="share"

@@ -4,6 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#21252b" />
+    <script>
+      try {
+        if (localStorage.getItem("oxidise.theme") === "light") {
+          document.documentElement.dataset.theme = "light";
+          document.querySelector('meta[name="theme-color"]').content = "#ffffff";
+        }
+      } catch {}
+    </script>
     <link
       rel="icon"
       type="image/png"
@@ -37,7 +45,7 @@
     <meta name="twitter:image" content="%BASE_URL%preview.png" />
     <title>Oxidise | .py to .rs Transpiler</title>
   </head>
-  <body style="margin: 0; background: #21252b">
+  <body style="margin: 0; background: var(--chrome, #21252b)">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

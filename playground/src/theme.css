@@ -1,0 +1,400 @@
+.app .theme-toggle {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: #ffd343;
+  border-radius: 9px;
+}
+.app > .theme-toggle {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 5;
+}
+.app .theme-toggle:hover:not(:disabled):not(.fleck) {
+  transform: none;
+  box-shadow: none;
+  background: #8095ab1a;
+}
+.theme-toggle {
+  view-transition-name: theme-switch;
+}
+.theme-toggle span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+}
+.theme-toggle span svg {
+  width: 28px;
+  height: 28px;
+}
+::view-transition-old(theme-switch) {
+  display: none;
+}
+::view-transition-new(theme-switch) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+@media (max-width: 540px) {
+  .app header .actions {
+    gap: 2px;
+  }
+  .app header nav {
+    gap: 0;
+  }
+}
+@media (min-width: 481px) and (max-width: 540px) {
+  .app header nav button {
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+  .app header .brand img {
+    height: 24px;
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 1;
+}
+
+/* Shared light palette. The default stylesheet remains the dark theme. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --text: #192d43;
+  --hover-text: #172f49;
+  --hover-bg: #e3edf6;
+  --muted: #526379;
+  --bg: #eff3f8;
+  --chrome: #fff;
+  --line: #c8d3df;
+  --accent: #ad4312;
+  --blue: #10549a;
+  --copper: #9b390e;
+  --gold: #814c04;
+  --peach: #913810;
+  --cyan: #006470;
+  --green: #146337;
+  --red: #ab2342;
+  --coral: var(--red);
+  --python-paper: #f6faff;
+  --rust-paper: #fff9f3;
+  --python-file: #e4f0fc;
+  --rust-file: #fae9da;
+  --linked: #ffedc9;
+  --learn-title: var(--text);
+  --learn-link: var(--blue);
+  --learn-blue: var(--blue);
+  --learn-keyword: #78318c;
+  --learn-card-text: var(--text);
+  --learn-sidebar-text: var(--text);
+  --learn-selected: #ffebda;
+  --welcome-text: var(--text);
+  --welcome-muted: var(--muted);
+  --welcome-python: var(--blue);
+  --welcome-rust: var(--copper);
+  --welcome-guide: #fff;
+  --welcome-base: #f3f6fa;
+  --welcome-code-python: var(--python-file);
+  --welcome-code-rust: var(--rust-file);
+  color: var(--text);
+  background: var(--bg);
+}
+[data-theme="light"] {
+  & .brand img,
+  & .welcome-wordmark {
+    filter: url(#wordmark-ink);
+  }
+  & .welcome-ascii {
+    background: #0d1117;
+    filter: invert(1) hue-rotate(180deg);
+    opacity: 0.62;
+  }
+  & .glyph-cloud {
+    filter: brightness(0.42) saturate(1.6);
+  }
+  & .glyph-word {
+    color: var(--copper) !important;
+  }
+  & .welcome button.welcome-start,
+  & .welcome button.welcome-start:is(:hover, :focus-visible):not(:disabled) {
+    --reveal-disc: #ffd343;
+    --reveal-ink: #193b5a;
+    --reveal-fill: #194776;
+    background: #326794;
+    color: #ffe06d;
+  }
+  & .guide-code mark {
+    color: var(--gold);
+  }
+  & .app .theme-toggle {
+    color: #163b6b;
+  }
+  & .lesson-toc button[aria-current] {
+    color: var(--copper);
+  }
+  & .workspace > main,
+  & footer {
+    background: var(--bg);
+  }
+  & .app .file-tabs button.active:first-child {
+    color: var(--blue);
+  }
+  & .app .file-tabs button.active:nth-child(2) {
+    color: var(--copper);
+  }
+  & .route-progress progress,
+  & .route-progress progress::-webkit-progress-bar {
+    background: var(--line);
+  }
+  & .app > header,
+  & .app .toolbar,
+  & .tabbar,
+  & .drawer,
+  & .drawer .content,
+  & .book article,
+  & .book-title,
+  & .lesson-tools {
+    background: white;
+    border-color: var(--line);
+  }
+  &
+    .app
+    :is(
+      h1,
+      h2,
+      h3,
+      .label,
+      .fields span,
+      .file-tabs button,
+      .file .code-block-tab,
+      .book-title p,
+      .book-line,
+      .example-pair pre
+    ),
+  & nav button.active,
+  & .lesson-tools button[aria-pressed="true"] {
+    color: var(--text);
+  }
+  &
+    .app
+    :is(
+      p,
+      footer,
+      .live,
+      .copy,
+      .label span,
+      .locations,
+      .placeholder,
+      .code-block-status,
+      .saved-verification summary,
+      .drawer-toggle
+    ),
+  & nav button,
+  & .lesson-tools button:not(.run),
+  & .book-title > div {
+    color: var(--muted);
+  }
+  & .app .locations span {
+    color: var(--blue);
+  }
+  & .app .locations span:last-child {
+    color: var(--copper);
+  }
+  & .mutable {
+    color: var(--learn-keyword);
+  }
+  &
+    .app
+    :is(
+      .outline,
+      select,
+      .program-input .input,
+      .lesson,
+      .fix pre,
+      dialog pre,
+      .chapter-panel input,
+      .book label
+    ) {
+    color: var(--text);
+    background: #f6f9fc;
+    border-color: var(--line);
+  }
+  & .app :is(.drawer, .pane) {
+    box-shadow: 0 2px 10px #142e4b10;
+    border-color: var(--line);
+  }
+  & .app dialog {
+    --dialog-surface: white;
+    --dialog-inset: var(--bg);
+    --dialog-line: var(--line);
+    background: white;
+    color: var(--text);
+    border-color: var(--line);
+    box-shadow: 0 15px 60px #172f4930;
+  }
+  & .app dialog::backdrop {
+    background: #142e4b55;
+  }
+  & .app .share-copy {
+    background: #ffb45e;
+    color: var(--text);
+  }
+  & .app .share-copy:hover:not(:disabled) {
+    background: #ffd29e;
+  }
+  & .app .pane.python {
+    --paper: var(--python-paper);
+    --file: var(--python-file);
+    --code-border: #c3d7eb;
+  }
+  & .app .pane.rust {
+    --paper: var(--rust-paper);
+    --file: var(--rust-file);
+    --code-border: #e5cdba;
+  }
+  & .app .pane .file {
+    background: var(--file);
+  }
+  & .app .pane .monaco-editor .line-numbers,
+  & .book-line::before,
+  & .book-comment {
+    color: #526379;
+  }
+  & .app .pane .monaco-editor .linked-line,
+  & .example-pair code.linked,
+  & .book-code .book-line[aria-current="true"],
+  & .book-code .book-line[aria-current="true"]:hover {
+    background: var(--linked);
+    box-shadow: inset 3px 0 #cf6918;
+  }
+  & .app .pane .monaco-editor span[class*="bracket-highlighting-"] {
+    color: #495775 !important;
+  }
+  & .app .inline-issue button,
+  & .tabbar .error-count {
+    color: var(--red);
+    background: #ffe6e9;
+  }
+  & .monaco-editor .error-number {
+    color: var(--red) !important;
+  }
+  & .app .copy.confirmed,
+  & .fix mark {
+    color: var(--green);
+    background: #dcf4df;
+  }
+  & .book,
+  & .book aside,
+  & .lesson-toc,
+  & .book-task pre,
+  & .lesson-changes pre {
+    background: var(--bg);
+    color: var(--text);
+  }
+  & .book a:hover,
+  & .book-index a[aria-current] {
+    color: var(--copper);
+  }
+  &
+    .book
+    :is(
+      .lesson-panel,
+      .lesson-changes,
+      .book-task,
+      .lesson-footer,
+      .lesson-explain .fleck-slot + div
+    ) {
+    border-color: var(--line);
+  }
+  & .app [data-language="python"] {
+    background-color: var(--python-paper);
+  }
+  & .app [data-language="rust"] {
+    background-color: var(--rust-paper);
+  }
+  & [data-language="python"] .lesson-file {
+    background: var(--python-file);
+  }
+  & [data-language="rust"] .lesson-file {
+    background: var(--rust-file);
+  }
+  & .book-code .book-line:hover:not(:disabled) {
+    background: #e2eaf3;
+  }
+  & .book-number {
+    color: var(--gold);
+  }
+  & .book-type,
+  & .book-typeIdentifier {
+    color: var(--cyan);
+  }
+  & .book-string,
+  & .subtopic svg[aria-label] {
+    color: var(--green);
+  }
+  & .app :is(.roadmap, .learn-gallery.library) {
+    --learning-canvas: #f3f7fb;
+    --learning-bar: white;
+    --learning-line: #c8d3df;
+    --learning-selected: #dce8f5;
+    --bg: var(--learning-canvas);
+    --chrome: white;
+    --line: var(--learning-line);
+    --muted: #526379;
+    --learn-title: var(--text);
+    color: var(--text);
+  }
+  & .route-scroll,
+  & .library-scroll {
+    background-image:
+      linear-gradient(#34496a0c 1px, transparent 1px),
+      linear-gradient(90deg, #34496a0c 1px, transparent 1px);
+  }
+  &
+    .app
+    :is(
+      .route-tabs button,
+      .book-appendix,
+      .route-count,
+      .example-topic,
+      .example-levels button,
+      .example-search kbd,
+      .subtopic small
+    ) {
+    color: var(--muted);
+  }
+  &
+    .app
+    :is(
+      .route-caption,
+      .chapter-panel .subtopic,
+      .route-tabs [aria-current],
+      .example-levels button[aria-pressed="true"]
+    ) {
+    color: var(--text);
+  }
+  & .app .route-stop[aria-current] .route-caption {
+    color: var(--copper);
+  }
+  & .route-info,
+  & .chapter-panel .subtopic,
+  & .example-search kbd {
+    border-color: var(--line);
+  }
+  & .app .chapter-panel .subtopic:hover,
+  & .bookmark-notice {
+    background: var(--linked);
+  }
+  & .app [data-language="python"] .example-language {
+    color: var(--blue);
+  }
+  & .app [data-language="rust"] .example-language {
+    color: var(--copper);
+  }
+}

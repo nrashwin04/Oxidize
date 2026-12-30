@@ -135,13 +135,14 @@ export function playEditorEntrance(landing: HTMLElement, finish: () => void) {
   ctx.scale(dpr, dpr);
   landing.append(canvas);
   const start = performance.now();
+  const backdrop = getComputedStyle(landing).backgroundColor;
   const reveal = description ? 880 : 1040;
   let frame: number;
   const render = (now: number) => {
     const time = now - start;
     ctx.clearRect(0, 0, width, height);
     ctx.globalAlpha = phase(time, 0, 170);
-    ctx.fillStyle = "#0d1117";
+    ctx.fillStyle = backdrop;
     ctx.fillRect(0, 0, width, height);
     ctx.globalAlpha = 1;
     if (description) drawExtensions(ctx, time, hero, width, height, split, papers, tabs);
