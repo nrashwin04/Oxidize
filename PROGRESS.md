@@ -1,6 +1,10 @@
 # Oxidise progress
 
-## Latest checkpoint · 29 December 2026
+## Latest checkpoint · 30 December 2026
+
+- **Example Library and editor navigation.** Merged #6 at fbf12aa. The grid and stack share search, topic, level and bookmark filters. Commit 3d451f1 fixes the four-second freeze in playground/src/ui/ExampleLibrary.tsx by resolving the view transition on hashchange. The new playground/spec/learn.spec.ts test timed out on the original PR and passed on the fixed production build. Local Chromium checks measured 37–58 ms to the next frame with motion enabled on desktop and phone layouts. Rust formatting, all 19 Rust tests, the production build and offline checks passed. The existing 390 px Fleck width assertion also failed on pre-merge main (45.59 px versus 48 px).
+
+## Previous checkpoint · 29 December 2026
 
 - **Fleck loading fix.** Bundle the original PNG and animation map through playground/vite.config.ts. src/fleck/Fleck.tsx waits for the image and can show frames through CSS if canvas fails. Added an app.spec.ts regression blocking public Fleck requests. TypeScript, root and subpath builds, embedded PNG comparison, simulated teaching-frame checks and 19 rendered lesson pages passed. Live browser timed out.
 

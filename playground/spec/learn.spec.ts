@@ -410,6 +410,25 @@ for (const width of [320, 390, 1440]) {
   });
 }
 
+test("opening an example paints the editor without a transition timeout", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/#/library");
+  await page.getByRole("button", { name: "Compare Borrowing a list" }).click();
+  // A hash change and DOM updates can both finish while the browser is still holding the old frame.
+  await page.evaluate(() => {
+    window.addEventListener("hashchange", () => {
+      requestAnimationFrame(() => performance.mark("example-editor-frame"));
+    }, { once: true });
+  });
+  await page.getByRole("dialog").getByRole("link", { name: /Open in editor/ }).click();
+  await page.waitForFunction(() => performance.getEntriesByName("example-editor-frame").length > 0,
+    undefined, { timeout: 2500, polling: 50 });
+  await expect(page.locator(".python .view-lines")).toContainText("total");
+  expect(errors).toEqual([]);
+});
+
 test("library cards open the IDE and only link existing topics", async ({ page }) => {
   await page.goto("/#/library");
   await page.getByRole("searchbox", { name: "Search examples" }).fill("borrowing a list");
