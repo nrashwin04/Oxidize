@@ -1,6 +1,6 @@
-# Contributing to Oxidize
+# Contributing to Oxidise
 
-Thanks for your interest! Oxidize is an early-stage project, and contributions from Python and Rust learners are welcome.
+Thanks for your interest! Oxidise is an early-stage project, and contributions from Python and Rust learners are welcome.
 
 1. Check or open an issue describing the change; discuss major design changes first.
 2. Fork the repository and create a focused branch.

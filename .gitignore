@@ -1,7 +1,10 @@
 /target/
 /playground/target/
 /.hallmark/
-/playground/designs/legacy-oxy/
+/playground/designs/
+/playground/dist-*/
+/playground/*-mockup.png
+/GIFS/
 /playground/node_modules/
 /playground/dist/
 /playground/public/oxidize.wasm

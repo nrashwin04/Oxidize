@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const manifest = JSON.parse(readFileSync("public/fleck/Fleck.json", "utf8"));
-const source = readFileSync("designs/fleck/Fleck-Sprites.png", "base64");
+const source = readFileSync("scripts/assets/Fleck-Sprites.png", "base64");
 const browser = await chromium.launch({
   channel: process.env.OX_BROWSER || "msedge",
 });

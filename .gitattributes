@@ -1,3 +1,4 @@
 *.py text eol=lf
 *.rs text eol=lf
+crates/oxidize-core/src/emit/*.txt text eol=lf
 *.png binary
