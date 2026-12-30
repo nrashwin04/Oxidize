@@ -40,7 +40,18 @@ export function completedChapters(ids: string[], confirmed: number[]) {
     .map((c) => c.number);
 }
 export function finish(chapter: Chapter, ids: string[], confirmed: number[]) {
-  return completedChapters(ids, [...confirmed, chapter.number]);
+  const done = completedChapters(ids, confirmed);
+  if (!ready(chapter, ids)) return done;
+  const current = chapters.find((c) => !done.includes(c.number));
+  if (chapter.number !== current?.number) {
+    return completedChapters(ids, [...done, chapter.number]);
+  }
+
+  for (const next of chapters.slice(chapter.number - 1)) {
+    if (!ready(next, ids)) break;
+    if (!done.includes(next.number)) done.push(next.number);
+  }
+  return done.sort((a, b) => a - b);
 }
 export function stage(n: number, current: number, done: number[]) {
   if (done.length === chapters.length) return "steel";

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import MorphingGlyphCloud from "./OriginkitGlyphCloud";
+import lockup from "../assets/oxidise-lockup.png";
 
 const descriptionColor = "#FFE0C2";
 const description = ".py to .rs\nTranspiler";
-const lockup = `${import.meta.env.BASE_URL}oxidise-lockup.png`;
 
 export function GlyphMorph({ animated }: { animated: boolean }) {
   const [showingDescription, setShowingDescription] = useState(false);

@@ -107,11 +107,14 @@ for (const width of [390, 1440]) {
     await expect(tabs).toHaveText(["Roadmap","Example library"]);
     await page.evaluate(() => document.fonts.ready);
     const initial = await bounds();
+    const grid = await page.locator(".route-scroll").evaluate((el) => getComputedStyle(el).backgroundImage);
+    expect(grid).toContain("linear-gradient");
     await tabs.last().click();
     await expect(page.locator(".example-grid")).toBeVisible();
     await expect(page.getByRole("button",{name:/^(Grid|Stack)$/})).toHaveCount(0);
     await expect(page.locator(".gallery-heading")).toHaveCount(0);
     await expect(page.locator(".learn-gallery")).toHaveCSS("background-color","rgb(15, 21, 33)");
+    await expect(page.locator(".library-scroll")).toHaveCSS("background-image", grid);
     expect(await bounds()).toEqual(initial);
     await page.locator(".library-scroll").evaluate(el => el.scrollTo(0,el.scrollHeight));
     expect(await bounds()).toEqual(initial);
@@ -249,6 +252,8 @@ test("the branded landing switches to its description and opens the branded edit
   await expect(page.locator("header")).toHaveCount(0);
   const logo = page.locator(".welcome-wordmark");
   await expect(logo).toBeVisible();
+  await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1094);
+  const logoSource = (await logo.getAttribute("src"))!;
   for (const size of [16, 32]) {
     const icon = await page.locator(`head link[rel="icon"][sizes="${size}x${size}"]`).evaluate((link: HTMLLinkElement) => link.href);
     expect((await page.request.get(icon)).ok()).toBe(true);
@@ -266,7 +271,9 @@ test("the branded landing switches to its description and opens the branded edit
   await page.getByRole("button", { name: "Start coding" }).click();
   await expect(page.locator("header")).toBeVisible();
   await expect(page.locator("header").getByRole("link", { name: "Oxidise", exact: true })).toBeVisible();
-  await expect(page.locator("header .brand img")).toHaveAttribute("src", /oxidise-lockup\.png$/);
+  const editorLogo = page.locator("header .brand img");
+  await expect(editorLogo).toHaveAttribute("src", logoSource);
+  await expect.poll(() => editorLogo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1094);
   await expect(page.locator(".placeholder").first()).toBeVisible();
   await expect(page).toHaveURL(/#\/editor$/);
 });
@@ -283,7 +290,7 @@ test("landing guide shows the comparison and leaves extra actions in the IDE", a
   await expect(sample.getByRole("button")).toHaveCount(0);
   await page.getByRole("button", { name: "Start coding" }).click();
   await expect(page).toHaveURL(/#\/editor$/);
-  await page.getByRole("button", { name: "Open menu", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Playground", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Learn Rust", exact: true })).toBeVisible();
 });
 
@@ -339,7 +346,7 @@ test("library cards open the IDE and only link existing topics", async ({ page }
   await expect(page).toHaveURL(/#\/editor\/example\/sets$/);
   await expect(page.locator(".python .view-lines")).toContainText("frozenset");
   await expect(page.getByRole("link", { name: "Related topics" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Output", exact: true }).click();
+  await page.getByRole("tab", { name: "Output", exact: true }).click();
   await expect(page.getByText("Saved verification")).toBeVisible();
 });
 
@@ -349,7 +356,6 @@ for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/#/editor");
     await expect(page.locator(".placeholder").first()).toBeVisible();
-    if (width === 390) await page.getByRole("button", { name: "Open menu" }).click();
     await page.getByRole("button", { name: "Learn Rust" }).click();
     await page.getByRole("button", {name:"Search topics"}).click();
     const search = page.getByRole("searchbox", { name: "Search topics" });
@@ -422,7 +428,7 @@ for (const width of [390, 1440]) {
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);
     await page.getByRole("button", { name: "Open in Playground" }).click();
-    await page.getByRole("button", { name: "Output", exact: true }).click();
+    await page.getByRole("tab", { name: "Output", exact: true }).click();
     await expect(page.locator(".console > pre")).toHaveText("95");
     await expect(page.getByText(/Lesson · Typed dictionaries/)).toBeVisible();
   });

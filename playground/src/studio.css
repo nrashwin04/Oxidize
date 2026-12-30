@@ -13,11 +13,107 @@
   height: 32px;
   padding: 0 12px;
 }
+.editor-tools {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  margin-left: auto;
+}
+.control-dialog {
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-xl: 1.375rem;
+  --dialog-surface: #121923;
+  --dialog-inset: #0f1521;
+  --dialog-line: #2b3443;
+  color: #e2e8f0;
+  background: var(--dialog-surface);
+  border-color: var(--dialog-line);
+  font: var(--text-base)/1.55 "IBM Plex Sans", sans-serif;
+}
+.control-dialog article {
+  padding: clamp(16px, 4vw, 24px);
+}
+@media (max-width: 760px) {
+  .control-dialog.share-sheet article {
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+}
+.control-dialog h2 {
+  font: 700 var(--text-xl)/1.2 "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif;
+}
+.control-dialog h3 {
+  font-size: var(--text-base);
+  letter-spacing: normal;
+}
+.control-dialog p {
+  font-size: var(--text-sm);
+}
+.control-dialog :is(input, select, button) {
+  font-size: var(--text-base);
+}
+.share-link-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--dialog-inset);
+}
+.share-link-row input,
+.settings-dialog select {
+  min-width: 0;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--dialog-line);
+  border-radius: 5px;
+  background: var(--dialog-surface);
+}
+.share-link-row input {
+  flex: 1;
+}
+.share-link-row .share-copy {
+  min-height: 40px;
+  padding-inline: 12px;
+  color: #211b16;
+  background: var(--accent);
+}
+.share-link-row .share-copy:hover:not(:disabled) {
+  color: #211b16;
+  background: var(--peach);
+}
+.settings-options,
+.settings-animation {
+  margin-top: 16px;
+}
+.setting-row,
+.font-size-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.setting-row {
+  justify-content: space-between;
+  min-height: 50px;
+  border-bottom: 1px solid var(--dialog-line);
+}
+.setting-row label,
+.settings-animation h3 {
+  margin: 0;
+}
+.font-size-control input {
+  width: clamp(72px, 22vw, 128px);
+  margin: 0;
+}
+.font-size-control output {
+  min-width: 4ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
 .toggle {
   margin-left: 0;
 }
 .toggle.lens {
-  margin-left: auto;
   padding-right: 18px;
   border-right: 1px solid var(--line);
   border-radius: 0;
@@ -302,7 +398,8 @@ footer span:first-child svg.lucide-circle-alert {
   .tabbar {
     gap: 8px;
   }
-  .tabbar > button {
+  .tabbar > button,
+  .tabbar .animated-tabs-label {
     gap: 4px;
   }
 }
@@ -342,6 +439,7 @@ footer span:first-child svg.lucide-circle-alert {
     height: 9px;
   }
   .tabbar > button,
+  .tabbar .animated-tabs [role="tab"],
   .tabbar .error-count {
     font-size: 11px;
     padding-inline: 4px;

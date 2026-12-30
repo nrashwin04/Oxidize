@@ -44,7 +44,6 @@
   height: 36px;
 }
 .route-tabs [aria-current] {
-  background: var(--learning-selected);
   color: white;
 }
 .route-progress {
@@ -81,11 +80,14 @@
   overflow: auto;
   overscroll-behavior: contain;
   background-color: var(--learning-canvas);
+  container-type: inline-size;
+}
+.route-scroll,
+.library-scroll {
   background-image:
     linear-gradient(#ffffff08 1px, transparent 1px),
     linear-gradient(90deg, #ffffff08 1px, transparent 1px);
   background-size: 24px 24px;
-  container-type: inline-size;
 }
 .route-board {
   position: relative;
@@ -161,10 +163,10 @@
 }
 .map-disc .map-check {
   position: absolute;
-  width: 36%;
-  height: 32%;
-  top: 0;
-  right: -2%;
+  width: clamp(16px, 36%, 24px);
+  height: auto;
+  top: -2%;
+  right: -1%;
 }
 .route-caption {
   position: absolute;

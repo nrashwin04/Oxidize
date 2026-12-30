@@ -2,7 +2,7 @@ import { download } from "./export";
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { Gallery, type Mode } from "../fleck/Fleck";
-export type Page = "Settings" | "Menu" | "Share";
+export type Page = "Settings" | "Downloads" | "Share";
 export function Dialog({
   page,
   show,
@@ -10,8 +10,6 @@ export function Dialog({
   setSize,
   mode,
   setMode,
-  goLearn,
-  goHome,
   rust,
   shareLink,
 }: {
@@ -21,112 +19,106 @@ export function Dialog({
   setSize: (n: number) => void;
   mode: Mode;
   setMode: (mode: Mode) => void;
-  goLearn: () => void;
-  goHome: () => void;
   rust: string;
   shareLink?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
   useEffect(() => {
     ref.current?.showModal();
   }, []);
+  function close() {
+    ref.current?.close();
+    show(null);
+  }
   return (
     <dialog
       ref={ref}
-      className={page === "Share" ? "share-sheet" : undefined}
-      onCancel={() => show(null)}
+      className={page === "Share" ? "control-dialog share-sheet" : page === "Settings" ? "control-dialog settings-dialog" : undefined}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
       onClick={(e) => {
-        if (e.target === ref.current) show(null);
+        if (e.target === ref.current) close();
       }}
       aria-label={page}
     >
       <article>
         <div className="row">
-          <h2>{page}</h2>
-          <button aria-label="Close" onClick={() => show(null)}>
+          <h2>{page === "Share" ? "Share playground" : page}</h2>
+          <button aria-label="Close" onClick={close}>
             <X />
           </button>
         </div>
         {page === "Share" && (
           <>
-            <p>The link contains your Python source. Anyone with the link can read it. Review it for secrets before sharing.</p>
             {shareLink ? (
               <>
-                <label>Playground link
-                  <input aria-label="Playground link" readOnly value={shareLink} onFocus={e => e.currentTarget.select()} />
-                </label>
-                <button className="lesson" onClick={async () => {
-                  try { await navigator.clipboard.writeText(shareLink); setCopied(true); }
-                  catch { setCopied(false); }
-                }}>{copied ? "Link copied" : "Copy link"}</button>
-                <p>Links are created locally. Opening a link asks before replacing your draft.</p>
+                <div className="share-link-row">
+                  <input
+                    aria-label="Playground link"
+                    title="Anyone with this link can read the Python source"
+                    readOnly
+                    value={shareLink}
+                    onFocus={(e) => e.currentTarget.select()}
+                  />
+                  <button className="share-copy" aria-live="polite" onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(shareLink);
+                      setCopyStatus("copied");
+                    } catch {
+                      setCopyStatus("failed");
+                    }
+                  }}>{copyStatus === "copied" ? "Link copied" : "Copy link"}</button>
+                </div>
+                {copyStatus === "failed" && <p role="status">Copy failed. Select and copy the link manually.</p>}
               </>
-            ) : <p>This program exceeds the 6,000-byte sharing limit. Download it instead.</p>}
+            ) : <p>This program exceeds the 6,000-byte sharing limit.</p>}
           </>
         )}
         {page === "Settings" && (
           <>
-            <label>
-              Editor font size{" "}
-              <input
-                type="range"
-                min={12}
-                max={22}
-                value={size}
-                onChange={(e) => setSize(+e.target.value)}
-              />
-              {size}px
-            </label>
-            <label>
-              Fleck{" "}
-              <select
-                value={mode}
-                onChange={(e) => setMode(e.target.value as Mode)}
-              >
-                <option value="animated">Animated</option>
-                <option value="static">Static</option>
-                <option value="hidden">Hidden</option>
-              </select>
-            </label>
-            <h3>Animation library</h3>
-            <Gallery />
-            <p>Reduced motion follows your device settings.</p>
+            <div className="settings-options">
+              <div className="setting-row">
+                <label htmlFor="editor-font-size">Editor font size</label>
+                <div className="font-size-control">
+                  <input
+                    id="editor-font-size"
+                    type="range"
+                    min={12}
+                    max={22}
+                    value={size}
+                    aria-valuetext={`${size} pixels`}
+                    onChange={(e) => setSize(+e.target.value)}
+                  />
+                  <output htmlFor="editor-font-size">{size} px</output>
+                </div>
+              </div>
+              <div className="setting-row">
+                <label htmlFor="fleck-motion">Fleck</label>
+                <select id="fleck-motion" value={mode} onChange={(e) => setMode(e.target.value as Mode)}>
+                  <option value="animated">Animated</option>
+                  <option value="static">Static</option>
+                  <option value="hidden">Hidden</option>
+                </select>
+              </div>
+            </div>
+            <section className="settings-animation" aria-labelledby="animation-library">
+              <h3 id="animation-library">Animation library</h3>
+              <Gallery />
+              <p>Reduced motion follows your device settings.</p>
+            </section>
           </>
         )}
-        {page === "Menu" && (
+        {page === "Downloads" && rust && (
           <>
-            <button
-              className="lesson"
-              onClick={() => {
-                goHome();
-                show(null);
-              }}
-            >
-              Playground
+            <button className="lesson" onClick={() => download(rust)}>
+              Download Rust
             </button>
-            <button
-              className="lesson"
-              onClick={() => {
-                goLearn();
-                show(null);
-              }}
-            >
-              Learn Rust
+            <button className="lesson" onClick={() => download(rust, true)}>
+              Download Cargo project
             </button>
-            <button className="lesson" onClick={() => show("Settings")}>
-              Settings
-            </button>
-            {rust && (
-              <>
-                <button className="lesson" onClick={() => download(rust)}>
-                  Download Rust
-                </button>
-                <button className="lesson" onClick={() => download(rust, true)}>
-                  Download Cargo project
-                </button>
-              </>
-            )}
           </>
         )}
       </article>

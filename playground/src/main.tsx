@@ -15,7 +15,6 @@ import {
   ArrowRight,
   Check,
   AlertCircle,
-  Menu,
   FilePlus2,
   History,
   CircleX,
@@ -27,8 +26,10 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
+import lockup from "./assets/oxidise-lockup.png";
 import { CodePane, type EditorActions } from "./editor/CodePane";
 import { CodeBlock } from "./components/ui/code-block";
+import { AnimatedTabs, TabIndicator } from "./components/ui/animated-tabs";
 import { useTranslation } from "./engine/useTranslation";
 import type { Position, Side } from "./engine/types";
 import { Fleck, type Mode } from "./fleck/Fleck";
@@ -54,6 +55,10 @@ const panels = {
   Output: Terminal,
 };
 type Panel = keyof typeof panels;
+const inspectorTabs = (Object.keys(panels) as Panel[]).map((id) => {
+  const Icon = panels[id];
+  return { id, label: id, icon: <Icon aria-hidden="true" /> };
+});
 const initial = { side: "python" as Side, line: 1, column: 1 };
 function App() {
   const [draft, setDraft] = useState(
@@ -367,11 +372,12 @@ function App() {
     >
       {!landing && <header>
         <a className="brand" href="#/">
-          <img src={`${import.meta.env.BASE_URL}oxidise-lockup.png`} width={1094} height={291} alt="Oxidise" />
+          <img src={lockup} width={1094} height={291} alt="Oxidise" />
         </a>
-        <nav>
+        <nav className="sliding-buttons" data-variant="underline">
           <button
             className={!reading && !landing ? "active" : ""}
+            aria-current={!reading ? "page" : undefined}
             onClick={() => {
               if (landing) openWorkspace();
               else if (reading) back();
@@ -379,9 +385,11 @@ function App() {
             }}
           >
             Playground
+            {!reading && <TabIndicator group="workspace" />}
           </button>
-          <button className={reading ? "active" : ""} onClick={goLearn}>
+          <button className={reading ? "active" : ""} aria-current={reading ? "page" : undefined} onClick={goLearn}>
             Learn Rust
+            {reading && <TabIndicator group="workspace" />}
           </button>
         </nav>
         <div className="actions">
@@ -395,49 +403,35 @@ function App() {
               {lessonFocus ? <Minimize /> : <Maximize />}
             </button>
           )}
+          {!reading && valid && rust && (
+            <button
+              className="mobile"
+              aria-label="Download options"
+              aria-haspopup="dialog"
+              onClick={() => show("Downloads")}
+            >
+              <Download />
+            </button>
+          )}
+          {!reading && !landing && (
+            <button
+              className="share"
+              title="Share"
+              aria-label="Share"
+              aria-haspopup="dialog"
+              onClick={() => show("Share")}
+            >
+              <Share2 />
+            </button>
+          )}
           <button
             aria-label="Settings"
+            aria-haspopup="dialog"
             className="settings"
+            title="Settings"
             onClick={() => show("Settings")}
           >
             <Settings />
-          </button>
-          {!reading && !landing && (
-            <>
-              <button
-                className="share outline"
-                title="Create a shareable link"
-                onClick={() => show("Share")}
-              >
-                <Share2 />
-                Share
-              </button>
-              <button
-                className="run"
-                title={canRun ? "Compile on this Oxidise server and run both programs in the browser (Ctrl+Enter)" : "See execution options for this preview"}
-                disabled={canRun && !running && (empty || pending)}
-                onClick={execute}
-              >
-                {running ? (
-                  <>
-                    <Square fill="currentColor" />
-                    Stop
-                  </>
-                ) : (
-                  <>
-                    <Play fill="currentColor" />
-                    {canRun ? "Run" : "Run options"}
-                  </>
-                )}
-              </button>
-            </>
-          )}
-          <button
-            className="mobile"
-            aria-label="Open menu"
-            onClick={() => show("Menu")}
-          >
-            <Menu />
           </button>
         </div>
       </header>}
@@ -538,24 +532,36 @@ function App() {
             <i />
             {pending ? "Translating…" : "Live translation"}
           </div>
-          <button
-            className="toggle lens"
-            role="switch"
-            aria-checked={lens}
-            onClick={() => setLens(!lens)}
-          >
-            Error Lens
-            <i />
-          </button>
-          <button
-            className="toggle"
-            role="switch"
-            aria-checked={linked}
-            onClick={() => link(!linked)}
-          >
-            Link lines
-            <i />
-          </button>
+          <div className="editor-tools">
+            <button
+              className="toggle lens"
+              role="switch"
+              aria-checked={lens}
+              onClick={() => setLens(!lens)}
+            >
+              Error Lens
+              <i />
+            </button>
+            <button
+              className="toggle"
+              role="switch"
+              aria-checked={linked}
+              onClick={() => link(!linked)}
+            >
+              Link lines
+              <i />
+            </button>
+            <button
+              className="run"
+              aria-label={running ? "Stop" : canRun ? "Run" : "Run options"}
+              aria-keyshortcuts="Control+Enter Meta+Enter"
+              title={running ? "Stop" : canRun ? "Run (Ctrl+Enter)" : "See execution options for this preview"}
+              disabled={canRun && !running && (empty || pending)}
+              onClick={execute}
+            >
+              {running ? <Square fill="currentColor" /> : <Play fill="currentColor" />}
+            </button>
+          </div>
         </div>
         <main>
           <section className={"editors showing-" + side}>
@@ -665,22 +671,16 @@ function App() {
             }}
           >
             <div className="tabbar">
-              {(Object.keys(panels) as Panel[])
-                .map((p) => {
-                  const Icon = panels[p];
-                  return (
-                    <button
-                      key={p}
-                      className={drawerOpen && p === panel ? "active" : ""}
-                      aria-expanded={drawerOpen && p === panel}
-                      aria-controls="drawer-content"
-                      onClick={() => open(p)}
-                    >
-                      <Icon />
-                      {p}
-                    </button>
-                  );
-                })}
+              <AnimatedTabs
+                id="inspector"
+                label="Playground inspector"
+                controls="drawer-content"
+                tabs={inspectorTabs}
+                activeTab={panel}
+                onChange={open}
+                showIndicator={drawerOpen}
+                variant="pill"
+              />
               {issue && (
                 <button className="error-count" onClick={revealError}>
                   <CircleX />1 error
@@ -697,7 +697,13 @@ function App() {
                 {drawerOpen ? <ChevronDown /> : <ChevronUp />}
               </button>
             </div>
-            <div className="content" id="drawer-content" inert={!drawerOpen}>
+            <div
+              className="content"
+              id="drawer-content"
+              role="tabpanel"
+              aria-labelledby={`inspector-tab-${panel}`}
+              inert={!drawerOpen}
+            >
               {panel === "Explain" ? (
                 <div className="lesson-body">
                   <Fleck motion={mode} clip={clip} />
@@ -847,11 +853,6 @@ function App() {
           setSize={setSize}
           mode={mode}
           setMode={setMode}
-          goLearn={goLearn}
-          goHome={() => {
-            if (reading || landing) back();
-            else switchFile(false);
-          }}
           rust={valid && !reading ? rust : ""}
           shareLink={shareUrl(source)}
         />

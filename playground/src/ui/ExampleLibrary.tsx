@@ -9,6 +9,8 @@ import { ExampleComparison, useExampleMappings } from "./ExampleComparison";
 import type { LearnCard } from "./LearnCard";
 import "./example-library.css";
 
+import { TabIndicator } from "../components/ui/animated-tabs";
+
 const bookmarkKey = "oxidise.library.bookmarks";
 const levels = ["All levels", "Beginner", "Intermediate", "Advanced"] as const;
 const icons: Record<string, typeof Code2> = {
@@ -146,8 +148,13 @@ export function ExampleLibrary({ cards, motion }: { cards: LearnCard[]; motion: 
           value={query} onChange={event => setQuery(event.target.value)} />
         <kbd aria-hidden="true">/</kbd>
       </label>
-      <div role="group" aria-label="Difficulty" className="example-levels">
-        {levels.map(item => <button key={item} aria-pressed={level === item} onClick={() => setLevel(item)}>{item}</button>)}
+      <div role="group" aria-label="Difficulty" className="example-levels sliding-buttons">
+        {levels.map(item => (
+          <button key={item} aria-pressed={level === item} onClick={() => setLevel(item)}>
+            {item}
+            {level === item && <TabIndicator group="difficulty" />}
+          </button>
+        ))}
       </div>
     </div>
     <div className="library-results">

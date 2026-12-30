@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type RefObject,
 } from "react";
 import {
   ArrowRight,
@@ -45,23 +46,41 @@ function Walker({
   motion,
   mastered,
   celebrating,
+  viewport,
+  travelTarget,
 }: {
   map: Route;
   target: number;
   motion: Mode;
   mastered: boolean;
   celebrating: boolean;
+  viewport: RefObject<HTMLDivElement | null>;
+  travelTarget: RefObject<number | undefined>;
 }) {
   const el = useRef<HTMLDivElement>(null);
-  const previous = useRef(target);
+  const position = useRef(target);
   useLayoutEffect(() => {
     const sprite = el.current;
-    if (!sprite) return;
+    if (!sprite) {
+      position.current = target;
+      travelTarget.current = undefined;
+      return;
+    }
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     const scale = map.spriteHeight / 25;
     const size = 48 * scale;
     sprite.style.width = sprite.style.height = size + "px";
+    function follow(y: number) {
+      const box = viewport.current;
+      if (!box || travelTarget.current !== target) return;
+      const top = box.scrollTop;
+      const margin = Math.min(box.clientHeight / 4, size + 20);
+      const min = top + margin;
+      const max = top + box.clientHeight - margin;
+      if (y < min) box.scrollTop += y - min;
+      if (y > max) box.scrollTop += y - max;
+    }
     function paint(x: number, y: number, direction: number, time?: number) {
       const standing = time === undefined;
       sprite!.classList.toggle("standing", standing);
@@ -83,21 +102,24 @@ function Walker({
         Math.round(y - 36 * scale) +
         "px,0)";
       sprite!.dataset.direction = direction > 0 ? "right" : "left";
+      follow(y);
     }
     function rest() {
       cancelAnimationFrame(frame);
       const { x, y, direction } = pawPosition(map, target, 0);
       paint(x, y, direction);
-      previous.current = target;
+      position.current = target;
+      travelTarget.current = undefined;
     }
-    const start = previous.current;
+    const start = position.current;
 
     if (target <= start || reduced.matches || motion !== "animated") {
       rest();
       return;
     }
     const steps = target - start;
-    const turning = map.nodes[start].x === map.nodes[start + 1].x;
+    const from = Math.floor(start);
+    const turning = map.nodes[from].x === map.nodes[from + 1].x;
     const duration =
       steps === 1 ? (turning ? 2400 : 1200) : Math.min(3600, steps * 1000);
     const begin = performance.now();
@@ -107,8 +129,10 @@ function Walker({
         rest();
         return;
       }
-      const segment = Math.floor(t * steps);
-      const point = pawPosition(map, start + segment, t * steps - segment);
+      const progress = start + t * steps;
+      position.current = progress;
+      const segment = Math.floor(progress);
+      const point = pawPosition(map, segment, progress - segment);
       paint(point.x, point.y, point.direction, now - begin);
       frame = requestAnimationFrame(tick);
     }
@@ -118,7 +142,7 @@ function Walker({
       cancelAnimationFrame(frame);
       reduced.removeEventListener("change", rest);
     };
-  }, [map, motion, target]);
+  }, [map, motion, target, travelTarget, viewport]);
   if (motion === "hidden") return null;
   return (
     <div
@@ -149,9 +173,10 @@ export function TopicRoadmap({ motion }: { motion: Mode }) {
   const done = completedChapters(ids, confirmed);
   const mastered = done.length === chapters.length;
   const current = chapters.find((c) => !done.includes(c.number))?.number ?? 21;
-  const [selected, select] = useState(
-    () => chapters[previousChapter() - 1]?.number ?? current,
-  );
+  const [selected, select] = useState(() => {
+    if (!mastered && ready(chapters[current - 1], ids)) return current;
+    return chapters[previousChapter() - 1]?.number ?? current;
+  });
   const chapter = chapters[selected - 1];
   const next = chapter.lessons.find((l) => !ids.includes(l.id));
   const count = chapter.lessons.filter((l) => ids.includes(l.id)).length;
@@ -162,6 +187,8 @@ export function TopicRoadmap({ motion }: { motion: Mode }) {
   const restoring = !!before;
   const [celebrating, celebrate] = useState(false);
   const board = useRef<HTMLDivElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
+  const travelTarget = useRef<number | undefined>(undefined);
   const dialog = useRef<HTMLDialogElement>(null);
   const [map, resize] = useState<Route>(() => layout(1440, 660));
   const pct = Math.round((done.length / 21) * 100);
@@ -189,7 +216,8 @@ export function TopicRoadmap({ motion }: { motion: Mode }) {
   }, []);
   useLayoutEffect(() => {
     if (!map) return;
-    const box = board.current!.parentElement!;
+    const box = viewport.current;
+    if (!box || travelTarget.current === selected - 1) return;
     const y = map.nodes[selected - 1].y;
     if (y < box.scrollTop + 95 || y > box.scrollTop + box.clientHeight - 95)
       box.scrollTo({ top: y - box.clientHeight / 2, behavior: "instant" });
@@ -221,16 +249,16 @@ export function TopicRoadmap({ motion }: { motion: Mode }) {
       return;
     }
     const after = finish(chapter, lessons, confirmations());
-    saveConfirmed(after);
-    refresh();
     const target =
       chapters.find((c) => !after.includes(c.number))?.number ?? 21;
+    const animated = motion === "animated" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (animated && target > current) travelTarget.current = target - 1;
+    saveConfirmed(after);
+    setIds(lessons);
+    setConfirmed(after);
     select(target);
     remember(target);
-    if (
-      motion === "animated" &&
-      !matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    if (animated) {
       if (after.length === 21) restore(done);
       else celebrate(true);
     }
@@ -303,7 +331,7 @@ export function TopicRoadmap({ motion }: { motion: Mode }) {
           />
         </div>
       </LearnNavigation>
-      <div className="route-scroll">
+      <div ref={viewport} className="route-scroll">
         <div ref={board} className="route-board">
           {map && (
             <>
@@ -459,6 +487,8 @@ export function TopicRoadmap({ motion }: { motion: Mode }) {
                 motion={motion}
                 mastered={mastered}
                 celebrating={celebrating}
+                viewport={viewport}
+                travelTarget={travelTarget}
               />
             </>
           )}

@@ -11,10 +11,10 @@ test("local file conversion, session draft and Rust download", async ({
     mimeType: "text/plain",
     buffer: Buffer.from(source),
   });
-  await page.getByRole("button", { name: "Output", exact: true }).click();
+  await page.getByRole("tab", { name: "Output", exact: true }).click();
   await expect(page.locator(".console > pre")).toHaveText("178.5");
   await page.reload();
-  await page.getByRole("button", { name: "Output", exact: true }).click();
+  await page.getByRole("tab", { name: "Output", exact: true }).click();
   await expect(page.locator(".console > pre")).toHaveText("178.5");
   const save = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download Rust" }).click();
@@ -29,9 +29,9 @@ test("Wasm matches the locally compiled examples", async ({ page }) => {
   await expect(page.locator(".placeholder").first()).toBeVisible();
   for (const sample of records) {
     await page.goto("/#/editor/example/" + sample.id);
-    await page.getByRole("button", { name: "Output", exact: true }).click();
+    await page.getByRole("tab", { name: "Output", exact: true }).click();
     await expect(page.locator(".console > pre")).toHaveText(sample.pythonOutput);
     await expect(page.getByText("Saved verification")).toBeVisible();
-    await page.getByRole("button", { name: "Explain" }).click();
+    await page.getByRole("tab", { name: "Explain" }).click();
   }
 });

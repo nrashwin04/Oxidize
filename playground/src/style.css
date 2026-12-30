@@ -235,10 +235,6 @@ nav button,
 nav .active {
   color: #fff;
 }
-nav .active:after {
-  bottom: 0;
-}
-nav .active:after,
 .file-tabs > .active:after {
   content: "";
   position: absolute;
@@ -255,25 +251,30 @@ nav .active:after,
 .actions button {
   height: 35px;
 }
-.actions .settings {
-  margin-right: 5px;
+.actions :is(.share, .settings) {
+  width: 38px;
 }
 .settings svg {
   width: 19px;
   height: 19px;
 }
-.run {
-  font-weight: 650;
-  color: #211b16;
-  background: var(--accent);
-  padding: 0 17px;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .actions .settings svg {
+    transition: rotate 420ms ease;
+  }
+  .actions .settings:hover svg {
+    rotate: 180deg;
+  }
 }
-.run svg {
-  width: 15px;
+.toolbar .run {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
 }
-.run:hover:not(:disabled) {
-  color: #251605;
-  background: #ffae76;
+.toolbar .run:is(:hover, :focus-visible):not(:disabled) {
+  color: var(--green);
+  background: color-mix(in srgb, var(--green) 15%, transparent);
 }
 .toolbar {
   height: 53px;
@@ -523,10 +524,6 @@ nav .active:after,
   padding-inline: 10px;
   border-radius: 8px;
   color: #abb2bf;
-}
-.tabbar > button.active {
-  background: #ff985218;
-  color: var(--accent);
 }
 .tabbar .drawer-toggle {
   margin-left: auto;
@@ -877,9 +874,6 @@ dialog pre,
   .actions {
     gap: 6px;
   }
-  .actions .settings {
-    margin: 0;
-  }
   .memory {
     grid-template-columns: 1fr;
     gap: 12px;
@@ -895,8 +889,6 @@ dialog pre,
     padding: 0 10px;
   }
   .brand img { height: 27px; }
-  nav,
-  .actions .settings,
   .file,
   .divider.vertical,
   footer,
@@ -905,16 +897,6 @@ dialog pre,
   }
   .mobile {
     display: flex;
-  }
-  .actions .share {
-    font-size: 0;
-    gap: 0;
-    padding: 7px;
-    border: 0;
-    background: none;
-  }
-  .run {
-    padding: 0 12px;
   }
   .toolbar {
     height: 49px;
@@ -989,8 +971,12 @@ dialog pre,
   .tabbar {
     font-size: 12px;
   }
-  .tabbar > button {
+  .tabbar > button,
+  .tabbar .animated-tabs [role="tab"] {
     padding-inline: 4px;
+  }
+  .tabbar > button,
+  .tabbar .animated-tabs-label {
     gap: 4px;
   }
   .tabbar svg {
@@ -1034,6 +1020,29 @@ dialog pre,
   }
   .results {
     flex-wrap: wrap;
+  }
+}
+@media (max-width: 480px) {
+  .app > header,
+  .app:has(.book) > header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 46px 38px;
+    gap: 0;
+    height: 85px;
+    padding-inline: 10px;
+  }
+  .app > header .brand {
+    width: fit-content;
+    border: 0;
+    padding: 0;
+  }
+  header > nav {
+    grid-area: 2 / 1 / 3 / -1;
+    gap: 0;
+  }
+  header > nav button {
+    flex: 1;
   }
 }
 @media (max-width: 395px) {

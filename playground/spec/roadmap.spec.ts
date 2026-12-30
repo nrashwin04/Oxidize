@@ -42,6 +42,40 @@ test("Old progress cannot skip the standalone guessing game", async ({
   ).toHaveAccessibleName("Chapter 3, Common Programming Concepts");
 });
 for (const width of [390, 1440])
+  test("one confirmation walks from Chapter 4 to Chapter 7 at " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript((readySections) => {
+      localStorage.setItem("oxidise.book.sections.v1", JSON.stringify(readySections));
+      if (!localStorage.getItem("oxidise.book.confirmed.v1")) {
+        localStorage.setItem("oxidise.book.confirmed.v1", "[1,2,3]");
+      }
+    }, chapters.filter((chapter) => chapter.number <= 6 || chapter.number === 8)
+      .flatMap((chapter) => chapter.lessons.map((lesson) => lesson.id)));
+    await page.goto("/#/learn/" + chapters[5].lessons[0].id);
+    await page.getByRole("link", { name: "Back to roadmap" }).click();
+    const current = page.locator(".route-stop[aria-current=step]");
+    const fleck = page.locator(".route-fleck");
+    await expect(current).toHaveAccessibleName(/^Chapter 4,/);
+    await expect(fleck).toHaveClass(/standing/);
+    const start = await fleck.evaluate((sprite: HTMLElement) => sprite.style.transform);
+    await page.getByRole("button", { name: "Complete chapter" }).click();
+    await expect(current).toHaveAccessibleName(/^Chapter 7,/);
+    await expect(fleck).not.toHaveClass(/standing/);
+    await expect.poll(() => fleck.evaluate((sprite: HTMLElement) => sprite.style.transform))
+      .not.toBe(start);
+    await expect(page.getByRole("progressbar", { name: "Chapter progress" })).toHaveAttribute("value", "6");
+    await expect(page.locator(".route-stop .map-check")).toHaveCount(6);
+    await expect(fleck).toHaveClass(/standing/, { timeout: 5500 });
+    await expect(fleck).toBeInViewport();
+    const node = (await current.boundingBox())!;
+    const sprite = (await fleck.boundingBox())!;
+    expect(Math.abs(node.x + node.width / 2 - sprite.x - sprite.width / 2)).toBeLessThan(2);
+    await page.reload();
+    await expect(current).toHaveAccessibleName(/^Chapter 7,/);
+    await expect(page.getByRole("progressbar", { name: "Chapter progress" })).toHaveAttribute("value", "6");
+  });
+
+for (const width of [390, 1440])
   test("Fleck walks and restores all nodes at " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.addInitScript(
@@ -62,7 +96,6 @@ for (const width of [390, 1440])
     await button.click();
     await expect(page.locator(".route-fleck:not(.standing)")).toBeVisible();
     await expect(page.locator(".route-fleck.standing")).toBeVisible();
-    await button.click();
     await expect(page.getByText("Roadmap mastered")).toBeVisible();
     await expect(page.locator(".map-disc.steel")).toHaveCount(21);
     await expect(page.locator(".old-track")).toHaveCount(0);

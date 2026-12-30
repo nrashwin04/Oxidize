@@ -72,7 +72,7 @@
   font-weight: 400;
   letter-spacing: -.025em;
 }
-.example-levels button[aria-pressed="true"] { background: var(--learning-selected); color: white; font-weight: 500; }
+.example-levels button[aria-pressed="true"] { color: white; }
 .example-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

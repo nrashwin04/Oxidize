@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import samples from "../src/verified.json" with { type: "json" };
 const button = (p: Page, name: string) =>
   p.getByRole("button", { name, exact: true });
+const tab = (p: Page, name: string) => p.getByRole("tab", { name, exact: true });
 const open = async (p: Page) => {
   p.on("pageerror", (err) => console.error(err.message));
   await openCase(p, "borrowing");
@@ -9,9 +10,9 @@ const open = async (p: Page) => {
   await p.evaluate(() => document.fonts.ready);
 };
 async function expectPrediction(p: Page, text: string) {
-  await button(p, "Output").click();
+  await tab(p, "Output").click();
   await expect(p.locator(".console > pre")).toHaveText(text, { timeout: 12000 });
-  await button(p, "Explain").click();
+  await tab(p, "Explain").click();
 }
 async function openCase(p: Page, id: string) {
   await p.goto("/#/learn/" + id);
@@ -27,19 +28,62 @@ test("the bottom drawer opens over the editors and closes without resizing them"
   await p.goto("/#/editor/example/borrowing");
   const editors = p.locator(".editors");
   const drawer = p.getByRole("region", { name: "Playground drawer" });
-  const explain = button(p, "Explain");
-  await expect(explain).toHaveAttribute("aria-expanded", "false");
+  const explain = tab(p, "Explain");
+  await expect(button(p, "Open bottom drawer")).toHaveAttribute("aria-expanded", "false");
   const initial = (await editors.boundingBox())!;
   await explain.click();
-  await expect(explain).toHaveAttribute("aria-expanded", "true");
+  await expect(button(p, "Close bottom drawer")).toHaveAttribute("aria-expanded", "true");
   await expect.poll(async () => (await drawer.boundingBox())!.height).toBe(225);
   const opened = (await drawer.boundingBox())!;
   expect(opened.y).toBeLessThan(initial.y + initial.height);
   expect(await editors.boundingBox()).toEqual(initial);
   await p.keyboard.press("Escape");
   await expect(button(p, "Open bottom drawer")).toBeFocused();
-  await expect(explain).toHaveAttribute("aria-expanded", "false");
+  await expect(button(p, "Open bottom drawer")).toHaveAttribute("aria-expanded", "false");
   expect(await editors.boundingBox()).toEqual(initial);
+});
+test("inspector tabs slide to the selected panel and support keyboard navigation", async ({ page: p }) => {
+  await p.goto("/#/editor/example/borrowing");
+  const explain = tab(p, "Explain");
+  const memory = tab(p, "Memory");
+  const output = tab(p, "Output");
+  const indicator = p.locator(".animated-tabs-indicator");
+  await expect(explain).toHaveAttribute("tabindex", "0");
+  await explain.press("ArrowRight");
+  await expect(memory).toBeFocused();
+  await expect(memory).toHaveAttribute("aria-selected", "true");
+  await expect(p.getByRole("tabpanel", { name: "Memory" })).toBeVisible();
+  await expect(indicator).toBeVisible();
+  await memory.press("End");
+  await expect(output).toBeFocused();
+  await expect(output).toHaveAttribute("aria-selected", "true");
+  await expect.poll(async () => (await indicator.boundingBox())!.x)
+    .toBeCloseTo((await output.boundingBox())!.x, 0);
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await output.press("Home");
+  await expect(explain).toBeFocused();
+  await expect(p.getByRole("tabpanel", { name: "Explain" })).toBeVisible();
+  await expect.poll(async () => (await indicator.boundingBox())!.x)
+    .toBeCloseTo((await explain.boundingBox())!.x, 0);
+});
+test("inspector tabs respond to touch with reduced motion", async ({ browser, baseURL }) => {
+  const p = await browser.newPage({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: "reduce",
+  });
+  try {
+    await p.goto("/#/editor/example/borrowing");
+    await tab(p, "Memory").tap();
+    await expect(p.getByRole("tabpanel", { name: "Memory" })).toBeVisible();
+    await tab(p, "Output").tap();
+    await expect(p.getByRole("tabpanel", { name: "Output" })).toBeVisible();
+    expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  } finally {
+    await p.close();
+  }
 });
 test("linked editors, fixture, live edits, recovery and resize", async ({
   page: p,
@@ -71,10 +115,10 @@ test("linked editors, fixture, live edits, recovery and resize", async ({
       ),
     )
     .toBe(samples[0].rust);
-  await button(p, "Output").click();
+  await tab(p, "Output").click();
   await p.getByText("Saved verification").click();
   await expect(p.getByText(/Python and Rust produced matching output/)).toBeVisible();
-  await button(p, "Explain").click();
+  await tab(p, "Explain").click();
   await button(p, "Previous step").click();
   await expect(p.locator(".rust .linked-number")).toHaveText("6");
   await p
@@ -88,9 +132,9 @@ test("linked editors, fixture, live edits, recovery and resize", async ({
   await replace(p, samples[0].source.replace("20", "25"));
   await expectPrediction(p, "55\n[12, 18, 25]");
   await expect(p.locator(".rust .view-lines")).toContainText("25");
-  await button(p, "Output").click();
+  await tab(p, "Output").click();
   await expect(p.getByText("Saved verification")).toHaveCount(0);
-  await button(p, "Explain").click();
+  await tab(p, "Explain").click();
   await replace(
     p,
     "\n\n" +
@@ -145,7 +189,7 @@ test("linked editors, fixture, live edits, recovery and resize", async ({
 });
 test("three memory steps, mutations and moves", async ({ page: p }) => {
   await open(p);
-  await button(p, "Memory").click();
+  await tab(p, "Memory").click();
   await expect(p.locator(".story")).toContainText("Before the call");
   await expect(p.locator(".cells span")).toHaveText(["12", "18", "20"]);
   await button(p, "Next step").click();
@@ -160,7 +204,7 @@ test("three memory steps, mutations and moves", async ({ page: p }) => {
   for (const id of ["mutable", "move", "arithmetic"]) {
     await openCase(p, id);
     await expectPrediction(p, samples.find((e) => e.id === id)!.pythonOutput);
-    await button(p, "Memory").click();
+    await tab(p, "Memory").click();
     if (id === "arithmetic") await expect(p.locator(".notice")).toBeVisible();
     else {
       await button(p, "Next step").click();
@@ -174,21 +218,21 @@ test("three memory steps, mutations and moves", async ({ page: p }) => {
 test("line selection preserves the active inspector tab", async ({ page: p }) => {
   await open(p);
   const line = (n: number) => p.locator(".python .view-line").nth(n - 1);
-  await button(p, "Explain").click();
+  await tab(p, "Explain").click();
   await line(5).click();
-  await expect(button(p, "Explain")).toHaveClass(/active/);
-  await button(p, "Memory").click();
+  await expect(tab(p, "Explain")).toHaveClass(/active/);
+  await tab(p, "Memory").click();
   await line(5).click();
-  await expect(button(p, "Memory")).toHaveClass(/active/);
+  await expect(tab(p, "Memory")).toHaveClass(/active/);
   await expect(p.locator(".diagram")).toBeVisible();
   await expect(p.locator(".content .fleck-slot canvas")).toBeVisible();
   await line(7).click();
-  await expect(button(p, "Memory")).toHaveClass(/active/);
+  await expect(tab(p, "Memory")).toHaveClass(/active/);
   await expect(p.locator(".walk .notice")).toBeVisible();
   await expect(p.locator(".content .fleck-slot canvas")).toBeVisible();
-  await button(p, "Output").click();
+  await tab(p, "Output").click();
   await line(5).click();
-  await expect(button(p, "Output")).toHaveClass(/active/);
+  await expect(tab(p, "Output")).toHaveClass(/active/);
   await expect(p.locator(".content .fleck-slot canvas")).toBeVisible();
   await expect(p.locator(".console > pre")).toHaveText("50\n[12, 18, 20]");
 });
@@ -202,16 +246,16 @@ test("mobile memory shows Fleck, the explanation and the diagram", async ({ brow
     reducedMotion: "reduce",
   });
   await p.goto("/#/editor/example/borrowing");
-  await button(p, "Memory").tap();
+  await tab(p, "Memory").tap();
   await expect(p.locator(".diagram")).toBeVisible();
   await expect(p.locator(".content .fleck-slot canvas")).toBeVisible();
   await expect(p.locator(".story")).toBeVisible();
   expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await p.close();
 });
-test("iPhone-sized tabs, touch and reduced motion", async ({ browser }) => {
+test("iPhone-sized tabs, touch and reduced motion", async ({ browser, baseURL }) => {
   const p = await browser.newPage({
-    baseURL: "http://127.0.0.1:4173",
+    baseURL,
     isMobile: true,
     hasTouch: true,
     viewport: { width: 390, height: 844 },
@@ -232,21 +276,55 @@ test("iPhone-sized tabs, touch and reduced motion", async ({ browser }) => {
   await expect(p.locator(".python .linked-number")).toHaveText("4");
   await expect(sprite).toHaveAttribute("data-frame", "0");
   for (const title of ["Memory", "Output", "Explain"]) {
-    await button(p, title).tap();
+    await tab(p, title).tap();
     expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(
       390,
     );
   }
-  await button(p, "Open menu").tap();
   await button(p, "Settings").tap();
   await expect(p.locator("dialog")).toBeVisible();
   await p.keyboard.press("Escape");
   await expect(p.locator("dialog")).not.toBeVisible();
   await p.close();
 });
+for (const width of [320, 1440]) {
+  test("Playground controls and share link at " + width, async ({ page: p }) => {
+    await p.setViewportSize({ width, height: 844 });
+    await p.goto("/#/editor/example/borrowing");
+    const run = p.getByRole("button", { name: /^Run/ });
+    await expect(run).toBeEnabled();
+    const toolbar = p.locator(".toolbar");
+    await expect(toolbar.getByRole("switch")).toHaveCount(2);
+    await expect(toolbar.getByRole("button", { name: /^Run/ })).toBeVisible();
+    const linkLines = (await toolbar.getByRole("switch", { name: "Link lines" }).boundingBox())!;
+    const play = (await run.boundingBox())!;
+    expect(play.x).toBeGreaterThan(linkLines.x);
+    expect(play.y + play.height / 2).toBeCloseTo(linkLines.y + linkLines.height / 2, 0);
+    expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await run.hover();
+    await expect(run).toHaveCSS("color", "rgb(152, 195, 121)");
+    const share = button(p, "Share");
+    await share.click();
+    const dialog = p.getByRole("dialog", { name: "Share" });
+    const link = dialog.getByRole("textbox", { name: "Playground link" });
+    await expect(link).toHaveValue(/#\/share\/.+/);
+    const url = await link.inputValue();
+    await dialog.getByRole("button", { name: "Copy link" }).click();
+    await expect(dialog.getByRole("button", { name: "Link copied" })).toBeVisible();
+    expect(await p.evaluate(() => navigator.clipboard.readText())).toBe(url);
+    await p.keyboard.press("Escape");
+    await expect(share).toBeFocused();
+    await button(p, "Settings").click();
+    const settings = p.getByRole("dialog", { name: "Settings" });
+    const size = settings.getByRole("slider", { name: "Editor font size" });
+    await size.press("End");
+    await expect(size).toHaveValue("22");
+    await expect(settings.getByRole("combobox", { name: "Fleck", exact: true })).toBeVisible();
+  });
+}
 test("Fleck reacts to taps, reveals the easter egg, and returns to memory", async ({ page: p }) => {
   await open(p);
-  await button(p, "Memory").click();
+  await tab(p, "Memory").click();
   const fleck = button(p, "Say hello to Fleck");
   const sprite = p.locator(".content .fleck-slot canvas");
   await fleck.click();

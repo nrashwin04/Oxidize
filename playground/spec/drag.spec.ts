@@ -4,7 +4,7 @@ test("Fleck fills the resized drawer evenly and returns after dragging", async (
   page: p,
 }) => {
   await p.goto("/#/editor/example/borrowing");
-  await p.getByRole("button", { name: "Explain", exact: true }).click();
+  await p.getByRole("tab", { name: "Explain", exact: true }).click();
   await expect(p.locator(".explanation")).toContainText("borrow");
   await expect.poll(async () =>
     (await p.getByRole("region", { name: "Playground drawer" }).boundingBox())!.height,
@@ -16,7 +16,7 @@ test("Fleck fills the resized drawer evenly and returns after dragging", async (
   await expect.poll(async () => (await canvas.boundingBox())!.width)
     .toBe(initial.width + 135);
   for (const tab of ["Explain", "Memory", "Output"]) {
-    await p.getByRole("button", { name: tab, exact: true }).click();
+    await p.getByRole("tab", { name: tab, exact: true }).click();
     const home = (await canvas.boundingBox())!;
     expect(home.width).toBe(initial.width + 135);
     expect(home.height).toBe(home.width);
@@ -56,7 +56,7 @@ test("Fleck grows and stays centered on a phone", async ({ page: p }) => {
   await p.setViewportSize({ width: 390, height: 844 });
   await p.emulateMedia({ reducedMotion: "reduce" });
   await p.goto("/#/editor/example/borrowing");
-  await p.getByRole("button", { name: "Explain", exact: true }).click();
+  await p.getByRole("tab", { name: "Explain", exact: true }).click();
   const canvas = p.locator(".fleck-slot canvas");
   const initial = (await canvas.boundingBox())!;
   const handle = p.getByRole("separator", { name: "Resize lower panel" });
@@ -65,7 +65,10 @@ test("Fleck grows and stays centered on a phone", async ({ page: p }) => {
   expect(larger.width).toBeGreaterThan(initial.width);
   expect(larger.height).toBe(larger.width);
   const body = p.locator("#drawer-content");
-  const box = (await body.boundingBox())!;
-  expect(larger.y + larger.height / 2).toBeCloseTo(box.y + (box.height - 1) / 2, 0);
+  await expect.poll(() => canvas.evaluate((el) => {
+    const sprite = el.getBoundingClientRect();
+    const panel = el.closest("#drawer-content")!.getBoundingClientRect();
+    return sprite.y + sprite.height / 2 - panel.y - (panel.height - 1) / 2;
+  })).toBeCloseTo(0, 0);
   expect(await body.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
 });

@@ -50,20 +50,16 @@ export function MapDisc({
       {checked && (
         <svg
           className="map-check"
-          viewBox="0 0 11 9"
+          viewBox="0 0 13 11"
           shapeRendering="crispEdges"
         >
           <path
-            d="M1 4h2v2h2V4h2V2h2V1h1"
+            d="M2 4h2v1h1v1h1V5h1V4h1V3h1V2h2v2h-1v1H9v1H8v1H7v1H6v1H4V8H3V7H2z"
             stroke="#080d17"
-            strokeWidth="4"
-            fill="none"
-          />
-          <path
-            d="M1 4h2v2h2V4h2V2h2V1h1"
-            stroke="#ffd232"
             strokeWidth="2"
-            fill="none"
+            strokeLinejoin="round"
+            paintOrder="stroke fill"
+            fill="#ffe05c"
           />
         </svg>
       )}

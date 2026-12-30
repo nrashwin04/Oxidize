@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { unzipSync, strFromU8 } from "fflate";
 const btn = (p: Page, name: string) =>
   p.getByRole("button", { name, exact: true });
+const tab = (p: Page, name: string) => p.getByRole("tab", { name, exact: true });
 const valid =
   "scores = [12, 18, 20]\ntotal = 0\n\nfor score in scores:\n    total += score\n\nprint(total)";
 const broken = valid.replace("scores:", "scores");
@@ -13,9 +14,9 @@ async function put(p: Page, source: string) {
   await p.keyboard.press("Control+v");
 }
 async function expectPrediction(p: Page, text: string) {
-  await btn(p, "Output").click();
+  await tab(p, "Output").click();
   await expect(p.locator(".console > pre")).toHaveText(text);
-  await btn(p, "Explain").click();
+  await tab(p, "Explain").click();
 }
 test("empty playground, Error Lens, repairs, undo, learn and draft isolation", async ({
   page: p,
@@ -59,7 +60,7 @@ test("empty playground, Error Lens, repairs, undo, learn and draft isolation", a
 
   await p.getByRole("link", { name: /References and Borrowing/ }).click();
   await btn(p,"Open in Playground").click();
-  await btn(p, "Output").click();
+  await tab(p, "Output").click();
   await expect(p.getByText("Saved verification")).toBeVisible();
   await btn(p, "Playground").click();
   await expectPrediction(p, "hello");
@@ -78,7 +79,8 @@ test("runs edited Python and compiled Rust in the browser with stdin", async ({
   await expectPrediction(p, "55");
   await btn(p, "Close bottom drawer").click();
   await btn(p, "Run").click();
-  await expect(btn(p, "Output")).toHaveAttribute("aria-expanded", "true");
+  await expect(tab(p, "Output")).toHaveAttribute("aria-selected", "true");
+  await expect(p.getByRole("tabpanel", { name: "Output" })).toBeVisible();
   await expect(p.locator(".streams strong")).not.toContainText(
     "Starting Python",
     { timeout: 30000 },
@@ -151,7 +153,7 @@ test("lens wraps on a phone", async ({ page: p }) => {
   expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   );
-  await btn(p, "Explain").click();
+  await tab(p, "Explain").click();
   await btn(p, "Apply fix").click();
   await expectPrediction(p, "50");
 });
