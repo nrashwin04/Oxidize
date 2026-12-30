@@ -47,7 +47,8 @@ test("inspector tabs slide to the selected panel and support keyboard navigation
   const explain = tab(p, "Explain");
   const memory = tab(p, "Memory");
   const output = tab(p, "Output");
-  const indicator = p.locator(".animated-tabs-indicator");
+  const indicator = p.getByRole("tablist", { name: "Playground inspector" })
+    .locator(".animated-tabs-indicator");
   await expect(explain).toHaveAttribute("tabindex", "0");
   await explain.press("ArrowRight");
   await expect(memory).toBeFocused();
@@ -237,9 +238,9 @@ test("line selection preserves the active inspector tab", async ({ page: p }) =>
   await expect(p.locator(".console > pre")).toHaveText("50\n[12, 18, 20]");
 });
 
-test("mobile memory shows Fleck, the explanation and the diagram", async ({ browser }) => {
+test("mobile memory shows Fleck, the explanation and the diagram", async ({ browser, baseURL }) => {
   const p = await browser.newPage({
-    baseURL: "http://127.0.0.1:4173",
+    baseURL,
     viewport: { width: 390, height: 844 },
     isMobile: true,
     hasTouch: true,

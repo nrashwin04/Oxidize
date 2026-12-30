@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   BookOpen,
   Check,
+  ChevronLeft,
   ChevronRight,
   ExternalLink,
   Search,
@@ -47,15 +48,31 @@ export function codeLines(text: string, language: Side) {
 function Code({
   language,
   text,
-  mapping,
+  mappings,
+  current,
+  move,
   select,
 }: {
   language: Side;
   text: string;
-  mapping?: Mapping;
+  mappings: Mapping[];
+  current: number;
+  move: (index: number) => void;
   select: (side: Side, line: number) => void;
 }) {
   const code = useMemo(() => codeLines(text, language), [text, language]);
+  const mapping = mappings[current];
+  const pre = useRef<HTMLPreElement>(null);
+  useEffect(() => {
+    const pane = pre.current;
+    const row = pane?.querySelector('[aria-current="true"]');
+    if (!pane || !row) return;
+    const bounds = pane.getBoundingClientRect();
+    const line = row.getBoundingClientRect();
+    if (line.top < bounds.top || line.bottom > bounds.bottom) {
+      pane.scrollTop += line.top - bounds.top - (bounds.height - line.height) / 2;
+    }
+  }, [mapping]);
   const name = language === "python" ? "main.py" : "main.rs";
   return (
     <section className="book-code" data-language={language}>
@@ -64,9 +81,15 @@ function Code({
           <Language side={language} />
           {name}
         </span>
+        {mappings.length > 1 && <div className="lesson-moves">
+          <button aria-label={`Previous linked statement in ${name}`} disabled={current <= 0}
+            onClick={() => move(current - 1)}><ChevronLeft aria-hidden="true" /></button>
+          <button aria-label={`Next linked statement in ${name}`} disabled={current >= mappings.length - 1}
+            onClick={() => move(current + 1)}><ChevronRight aria-hidden="true" /></button>
+        </div>}
         <CopyButton text={text} label="" ariaLabel={"Copy " + name} />
       </div>
-      <pre>
+      <pre ref={pre}>
         <code>
           {code.map((tokens, i) => (
             <button
@@ -269,6 +292,9 @@ export function Learn({
   function select(side: Side, n: number) {
     const hit = mappings.findIndex((m) => covers(m, side, n));
     if (hit < 0) return;
+    move(hit);
+  }
+  function move(hit: number) {
     setLine(hit);
     if (panel === "Memory") {
       const index = data?.memory.findIndex((e) => e.steps.includes(hit)) ?? -1;
@@ -511,13 +537,17 @@ export function Learn({
                 <Code
                   language="python"
                   text={pair.source}
-                  mapping={mapping}
+                  mappings={mappings}
+                  current={current}
+                  move={move}
                   select={select}
                 />
                 <Code
                   language="rust"
                   text={pair.rust}
-                  mapping={mapping}
+                  mappings={mappings}
+                  current={current}
+                  move={move}
                   select={select}
                 />
               </div>

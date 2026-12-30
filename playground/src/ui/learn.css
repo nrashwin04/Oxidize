@@ -9,7 +9,7 @@
   --learn-hover: #282c34;
   --learn-blue: #61afef;
   --learn-link: #8ac8fd;
-  --learn-keyword: #c678dd;
+  --learn-keyword: #db94ef;
   --learn-sidebar-text: #c8ced9;
   --learn-number: #e5c07b;
   --learn-card-text: #edf0f6;
@@ -128,6 +128,15 @@
     gap: 6px 10px;
   }
   .lesson-toolbar .toggle.lens { margin-left: 0; }
+  .lesson-toolbar .related-topic {min-height:44px}
+}
+@media (max-width: 540px) {
+  .toolbar.lesson-toolbar:has(.draft-switch) {gap:0;padding:2px 8px}
+  .lesson-toolbar .lesson-name {flex:1}
+  .lesson-name span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lesson-toolbar .related-topic {width:44px;justify-content:center}
+  .related-topic span, .lesson-name svg {display:none}
+  .lesson-toolbar .editor-tools {flex-basis:100%;justify-content:flex-end;gap:8px}
 }
 .example-detail {
   flex: 1;
@@ -255,18 +264,28 @@
 .lesson-file>span {gap:12px;font:550 1em var(--mono);padding:0 1.5em;background:#ffffff05;border-right:1px solid #1114}
 .lesson-file svg {width:1.4em;height:1.4em}
 .lesson-file .copy {min-width:0;gap:0}
+.lesson-moves {display:none}
+@media (max-width:760px) {
+  .lesson-moves {display:flex;margin-left:auto}
+  .lesson-moves button {width:44px;height:44px}
+  .lesson-moves button:disabled {cursor:not-allowed}
+  .book .lesson-file .copy {margin:0;min-width:44px;height:44px}
+  .book .lesson-file>span {padding-inline:12px}
+  .book .lesson-tools .run {min-height:44px}
+}
 .book-code pre {margin:0;overflow:auto;max-height:46vh;padding:.56em 0 .8em;font:clamp(13px,1.12vw,18px)/1.38 var(--mono)}
 .book-code code {white-space:pre;display:block;min-width:max-content;font:inherit}
 .book-line {display:block;white-space:pre; text-align:left;border-radius:0;width:100%;padding:0 1em 0 0;font:inherit;user-select:text;color:#f1f1f1}
 .book-line::before {content:attr(data-line);display:inline-block;text-align:right;width:2.2em;margin-right:1.75em;color:#b2b9c5;user-select:none}
-.book-line[aria-current=true],.book-line[aria-current=true]:hover {background:#e99a3436;box-shadow:inset 4px 0 var(--accent)}
+.book-code .book-line:hover:not(:disabled) {background:#30343c;transform:none}
+.book-code .book-line[aria-current=true],.book-code .book-line[aria-current=true]:hover {background:#393328;box-shadow:inset 4px 0 var(--accent)}
 .book-line:focus-visible {outline-offset:-2px}
-.book-keyword {color:#c678dd}
+.book-keyword {color:var(--learn-keyword)}
 .book-number {color:#ffdc72}
 .book-type,.book-typeIdentifier {color:#64d9df}
 .book-string {color:#98c379}
 .book-function,.book-predefined {color:var(--blue)}
-.book-comment {color:var(--muted)}
+.book-comment {color:#b2bdce}
 .lesson-tools {display:flex;flex-wrap:wrap;align-items:center;border-block:1px solid var(--line);background:#1b2029;padding:0 16px;gap:1.7em}
 .lesson-tools button:not(.run) {border-radius:0;padding:1em .45em;border-bottom:3px solid transparent;color:#c4cbd8;font-weight:400}
 .lesson-tools button[aria-pressed=true] {border-color:var(--accent);color:#fff;font-weight:600}
@@ -313,7 +332,7 @@
 .app:has(.book) {min-height:0}
 .book,.book.lesson-focus {grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 .book aside,.book.lesson-focus aside {display:flex;padding:8px 12px;border-bottom:1px solid var(--line)}
-.book aside select {display:block;max-width:100%;min-height:36px}
+.book aside select {display:block;max-width:100%;min-height:44px}
 .book-index,.lesson-progress,.book label,.actions .lesson-toggle {display:none}
 .book-title {padding:1em}
 .book h1 {font-size:1.9em}

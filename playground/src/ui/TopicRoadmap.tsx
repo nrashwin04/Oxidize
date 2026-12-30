@@ -40,6 +40,12 @@ import { LearnNavigation } from "./LearnNavigation";
 import "./topic-roadmap.css";
 
 type Route = ReturnType<typeof layout>;
+const phoneTitles = [
+  "First steps", "Guessing game", "Core ideas", "Ownership", "Structs",
+  "Enums", "Modules", "Collections", "Errors", "Traits and lifetimes",
+  "Tests", "CLI project", "Iterators and closures", "Cargo", "Smart pointers",
+  "Threads", "Async Rust", "Objects", "Patterns", "Advanced Rust", "Web server",
+];
 function Walker({
   map,
   target,
@@ -477,7 +483,7 @@ export function TopicRoadmap({ motion }: { motion: Mode }) {
                         {done.length ? "NEXT" : "START"}
                       </span>
                     )}
-                    <span className="route-caption">{c.title}</span>
+                    <span className="route-caption">{map.width < 520 ? phoneTitles[i] ?? c.title : c.title}</span>
                   </button>
                 );
               })}

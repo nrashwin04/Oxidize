@@ -94,7 +94,7 @@
   left: calc(4ch + 19px);
 }
 
-.editor-code-block.pane .monaco-editor .line-numbers { color: #848993; }
+.editor-code-block.pane .monaco-editor .line-numbers { color: #adb7c6; }
 
 .editor-code-block.pane .monaco-editor .linked-line {
   border: 0;

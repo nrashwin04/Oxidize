@@ -470,7 +470,7 @@ function App() {
             <>
               <span className="lesson-name">
                 <BookOpen />
-                {lessons[example.id] ? "Lesson · " + lessons[example.id] : "Example · " + example.id}
+                <span>{lessons[example.id] ? "Lesson · " + lessons[example.id] : "Example · " + example.id}</span>
               </span>
               <button
                 className="draft-switch"
@@ -489,18 +489,20 @@ function App() {
                   <RotateCcw />
                 </button>
               )}
-              {lessons[example.id] && <a className="related-topic" href={"#/learn/" + example.id}>
-                <BookOpen /> Related topics
+              {lessons[example.id] && <a className="related-topic" aria-label="Related topics" title="Related topics" href={"#/learn/" + example.id}>
+                <BookOpen /> <span>Related topics</span>
               </a>}
             </>
           ) : (
             <>
               <button
                 className="outline new-file"
+                aria-label="New"
+                title="New"
                 onClick={() => replaceDraft("")}
               >
                 <FilePlus2 />
-                New
+                <span>New</span>
               </button>
               <input
                 type="file"
@@ -521,10 +523,12 @@ function App() {
               />
               <button
                 className="outline open-file"
+                aria-label="Open .py"
+                title="Open .py"
                 onClick={() => document.getElementById("load-file")?.click()}
               >
                 <FolderOpen />
-                Open .py
+                <span>Open .py</span>
               </button>
             </>
           )}

@@ -498,6 +498,16 @@ footer span:first-child svg.lucide-circle-alert {
     min-width: 0;
   }
 }
+@media (max-width: 379px) {
+  .toolbar:not(.lesson-toolbar) {
+    padding-inline: 4px;
+    gap: 2px;
+  }
+  .toolbar :is(.new-file, .open-file) span { display: none; }
+  .toolbar :is(.new-file, .open-file) svg { display: block; }
+  .toolbar .editor-tools { gap: 2px; }
+  .toolbar .editor-tools button.toggle { padding-inline: 2px; gap: 3px; }
+}
 .pane .editor .inline-issue {
   display: flex !important;
   align-items: center;

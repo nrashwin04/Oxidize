@@ -17,13 +17,38 @@ const icons: Record<string, typeof Code2> = {
   Basics: Package, Ownership: KeyRound, Collections: Boxes, Functions: Braces, "Control flow": GitBranch,
 };
 
-function readBookmarks(): string[] {
-  try {
-    const ids = JSON.parse(localStorage.getItem(bookmarkKey) ?? "[]");
-    return Array.isArray(ids) ? ids.filter(id => typeof id === "string") : [];
-  } catch {
-    return [];
+type Bookmarks = { ids: string[]; scope: "browser" | "tab" | "page" };
+let temporary: Bookmarks | undefined;
+
+function readBookmarks(): Bookmarks {
+  if (temporary) return temporary;
+  for (const scope of ["tab", "browser"] as const) {
+    try {
+      const storage = scope === "tab" ? sessionStorage : localStorage;
+      const ids = JSON.parse(storage.getItem(bookmarkKey) ?? "null");
+      if (Array.isArray(ids)) return { ids: ids.filter(id => typeof id === "string"), scope };
+    } catch {
+      continue;
+    }
   }
+  return { ids: [], scope: "browser" };
+}
+
+function storeBookmarks(ids: string[]): Bookmarks {
+  const value = JSON.stringify(ids);
+  try {
+    localStorage.setItem(bookmarkKey, value);
+  } catch {
+    try {
+      sessionStorage.setItem(bookmarkKey, value);
+      return temporary = { ids, scope: "tab" };
+    } catch {
+      return temporary = { ids, scope: "page" };
+    }
+  }
+  temporary = undefined;
+  try { sessionStorage.removeItem(bookmarkKey); } catch { /* Tab storage is unavailable. */ }
+  return { ids, scope: "browser" };
 }
 
 export function ExampleLibrary({ cards, motion }: { cards: LearnCard[]; motion: Mode }) {
@@ -32,7 +57,11 @@ export function ExampleLibrary({ cards, motion }: { cards: LearnCard[]; motion: 
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("");
   const [savedOnly, setSavedOnly] = useState(false);
-  const [saved, setSaved] = useState(readBookmarks);
+  const [{ ids: saved, scope }, setSaved] = useState(readBookmarks);
+  const notice = scope !== "browser" && <div role="status" className="bookmark-notice">
+    {scope === "tab" ? "Bookmark changes last only until you close this tab." :
+      "Storage unavailable. Reloading or closing this page will discard bookmark changes."}
+  </div>;
   const [detail, setDetail] = useState<LearnCard | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLInputElement>(null);
@@ -72,12 +101,7 @@ export function ExampleLibrary({ cards, motion }: { cards: LearnCard[]; motion: 
       title={marked ? "Remove bookmark" : "Bookmark example"}
       onClick={() => {
         const next = marked ? saved.filter(id => id !== card.id) : [...saved, card.id];
-        setSaved(next);
-        try {
-          localStorage.setItem(bookmarkKey, JSON.stringify(next));
-        } catch {
-          // Bookmarks still work during this visit with storage disabled.
-        }
+        setSaved(storeBookmarks(next));
       }}>
       <Bookmark fill={marked ? "currentColor" : "none"} />
     </button>;
@@ -139,6 +163,7 @@ export function ExampleLibrary({ cards, motion }: { cards: LearnCard[]; motion: 
         </button>
       </div>
     </LearnNavigation>
+    {!detail && notice}
     <div ref={scroll} className="library-scroll">
     <div className="learn-gallery-inner">
     <div className="library-toolbar">
@@ -183,6 +208,7 @@ export function ExampleLibrary({ cards, motion }: { cards: LearnCard[]; motion: 
           {bookmark(detail)}
           <button autoFocus aria-label="Close comparison" onClick={() => dialog.current?.close()}><X /></button>
         </div>
+        {notice}
         <p>{detail.description}</p>
         <ExampleComparison card={detail} mappings={mappings?.[detail.id]} expanded />
         {!mappings?.[detail.id]?.length && <p role="status">

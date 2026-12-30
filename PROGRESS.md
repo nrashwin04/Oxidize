@@ -2,6 +2,9 @@
 
 ## Latest checkpoint - 30 December 2026
 
+- **Mobile, contrast and bookmark fixes prepared for main.** Compared the desktop copy with f7d4a00. Preserved repository-only files. Updated playground/src/{main.tsx,style.css,studio.css,components/ui/code-block.css} and ui/{Learn,ExampleLibrary,TopicRoadmap} with their styles. Run fits at 320 px, mobile controls are larger, lesson arrows step through linked statements, selected code has higher contrast, and the library warns when saves last only for the tab or page. Phone captions use short titles and preview lines wrap.
+- **Verified locally.** Rust workspace tests, production build, offline suite, map checks and all 61 Edge tests passed. Rechecked all six spec/mobile-audit.spec.ts cases after adding a runnable file and link bounds. Inspected 320 px screens. Fixed the inspector selector and mobile base URL in spec/app.spec.ts. playground/playwright.config.ts now accepts OX_TEST_PORT. See handover.md. Push requested, Pages result pending at commit time.
+
 - **Mobile release pushed and deployed.** Main revision 225f365 includes both mobile changes below. Pages run 52703835229 succeeded. Verified the header and Fleck on oxidise.dev at 320, 390 and 440 px.
 - **Documentation and audit.** Replaced handover.md and linked its previous version. Installed the anti-slop marketplace and Antislop 4.1.10 locally. Recorded 16 findings in slopdetected.md without changing application or test code. Edge passed 53 of 55 tests. An ambiguous inspector selector and a hardcoded mobile test port remain open. These three documents form a separate update for main.
 

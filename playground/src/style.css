@@ -943,13 +943,14 @@ dialog pre,
   }
   .file-tabs {
     background: var(--chrome);
-    height: 42px;
+    height: 45px;
     align-items: center;
     gap: 8px;
     padding: 0 8px;
     border-bottom: 1px solid var(--line);
   }
   .file-tabs > button {
+    min-height: 44px;
     padding: 0 10px;
     font-size: 13px;
   }
@@ -1026,7 +1027,7 @@ dialog pre,
   .app > header {
     display: grid;
     grid-template-columns: 1fr auto;
-    grid-template-rows: 46px 38px;
+    grid-template-rows: 46px 44px;
     gap: 0;
     height: auto;
     padding-inline: 10px;
@@ -1040,6 +1041,23 @@ dialog pre,
   }
   header > nav button {
     flex: 1;
+  }
+  .control-dialog .gallery {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .gallery > :first-child { grid-row: span 2; }
+  .gallery :is(select, button.outline) {
+    width: 100%;
+    max-width: 100%;
+    min-height: 44px;
+  }
+}
+@media (max-width: 760px) {
+  .app header .actions button, .toolbar button, .book .copy,
+  .book .steps button, .example-library .steps button {
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 @media (max-width: 395px) {

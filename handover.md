@@ -4,6 +4,8 @@ Updated 30 December 2026. Start with this file and the latest checkpoint in [PRO
 
 ## Release
 
+**30 December 2026 · Mobile, contrast and bookmarks.** Local changes verified for main on top of f7d4a00. Pages status pending at commit time. On narrow phones New and Open use labeled icons so Run stays visible. The lesson reader has previous and next controls in both files, stronger syntax contrast and a darker selection. Compact roadmap captions keep full chapter names in the panel and accessible labels. Card previews wrap on phones. If bookmarks cannot persist, the library reports whether they survive a reload in the same tab or only navigation within the current page.
+
 [GitHub Pages deployed the mobile release](https://github.com/nrashwin04/oxidise/actions/runs/52703835229). Live checks at 320, 390 and 440 px confirmed the two-row header and 96 px Fleck canvas.
 
 The application revision is [225f365](https://github.com/nrashwin04/oxidise/commit/225f365). It includes the mobile header fix and larger Fleck sprites. The earlier detailed [project history](https://github.com/nrashwin04/oxidise/blob/225f365/handover.md) is preserved in Git. Current source and later decisions take precedence over historical build targets.
@@ -41,10 +43,8 @@ node scripts/test-map.mjs
 npm test
 ```
 
-Run npm run preview from playground for manual checks. Playwright starts a separate preview and expects port 4173 to be free. Edge worked outside the restricted shell. The mobile release passed TypeScript, production builds, targeted Edge tests and phone layout checks including 440 × 956. These results cover the tested cases.
+Run npm run preview from playground for manual checks. Playwright starts a separate preview. If port 4173 is busy, set `$env:OX_TEST_PORT = "4287"` before running npm test. The mobile fixes passed the Rust workspace tests, production build, offline and map checks, and all 61 Edge tests. All six mobile audit tests passed again with the runnable file case. A 320 px visual check covered the editor, lesson, roadmap and library.
 
 ## Design review
 
-Antislop 4.1.10 is installed locally from miqdadbadjuber/anti-slop. The [After audit](slopdetected.md) records 16 findings with verification steps. Start with the clipped Run icon on narrow phones, reduced contrast on selected lesson lines and lost bookmarks when storage is blocked. Ashwin requested a report only. No audit fixes were made.
-
-The full Edge suite passed 53 of 55 checks. The inspector test matched two tab indicators and the mobile memory test targeted port 4173 while the audit used 4195. Both remain unresolved. See the report for manual checks and limitations.
+The [After audit](slopdetected.md) records 16 findings against 225f365. The mobile changes address findings 1–3 and improve touch controls, roadmap titles, Settings and library previews. The inspector test now scopes the indicator to the drawer and the mobile memory test follows the configured preview URL. The remaining audit findings are separate work.

@@ -9,6 +9,15 @@
 }
 .example-library { display:flex; flex-direction:column; height:100%; }
 .library-scroll { flex:1; min-height:0; overflow:auto; }
+.bookmark-notice { padding: 8px 16px; color: var(--gold); background: #1b2532; line-height: 1.5; }
+@media (max-width: 760px) {
+  .library-options :is(button, select), .example-levels button { min-height: 44px; }
+  .example-library .example-heading button, .example-dialog .copy,
+  .example-library .example-actions :is(button, a) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
 .library .learn-gallery-inner {
   max-width: 1454px;
   padding-inline: 24px;
@@ -249,7 +258,15 @@
   .example-card h2 { font-size: 18px; }
   .example-topic { font-size: 13px; gap: 5px; }
   .example-icon { width: 36px; height: 36px; }
-  .example-card code { font-size: 12px; padding-inline: 6px; }
+  .example-card code {
+    font-size: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding-inline: 6px;
+    padding-left: calc(6px + 3ch);
+    text-indent: -3ch;
+  }
+  .example-card code::before { text-indent: 0; }
   .example-actions :is(a, button) { gap: 4px; }
 }
 @media (max-width: 374px) {
