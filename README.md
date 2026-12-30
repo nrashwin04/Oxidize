@@ -1,47 +1,42 @@
 # Oxidise
 
-**Learn Rust visually by writing Python.** Start with code you know. Select a Python line to see the Rust it generates, then follow the same values through memory as Rust borrows, moves or changes them.
+**Learn Rust by writing Python.** Oxidise is a visual playground for Python developers learning Rust. Select a Python statement to highlight the Rust it generates. Then step through a memory diagram to see who owns the data, who can borrow it and when the borrow ends.
 
-**[Open Oxidise](https://oxidise.dev/index.html)**
+[Open Oxidise](https://oxidise.dev/) · [Try a borrowing example](https://oxidise.dev/#/editor/example/borrowing) · [Explore the roadmap](https://oxidise.dev/#/learn) · [Browse examples](https://oxidise.dev/#/library)
 
-## See both languages side by side
+[![The editor links Python line 5 to Rust line 7. Fleck explains why total can borrow scores.](docs/linked-code.png)](https://oxidise.dev/#/editor/example/borrowing)
 
-Edit Python on the left and watch Rust update on the right. Select a statement in either pane to highlight its counterpart. In **Explain**, Fleck the cat walks you through the change using the names in your code.
+## Why can I still print the list?
 
-![Python line 5 and Rust line 7 highlighted together, with Fleck explaining the borrowed slice.](docs/linked-code.png)
+Open [Borrowing a list](https://oxidise.dev/#/editor/example/borrowing) and select `result = total(scores)` on Python line 5. On Rust line 7, look for the ampersand before `scores`.
 
-## Follow a borrow through memory
+```rust
+let result = total(&scores);
+```
 
-Why can you still print `scores` after calling `total(scores)`? Open **Borrowing a list** in the Example Library and choose **Open in editor**. Select **Memory** and step through the call.
+The `&` lets `total` read the numbers while `main` keeps ownership of the vector. The function takes a slice, `&[i64]`, so it only needs a pointer to the first element and a length.
 
-1. **Before the call**, `main` owns the vector containing `12`, `18` and `20`.
-2. **Inside the call**, `total(&scores)` lends the function a read-only slice. Both arrows point to the same heap buffer. No elements are copied.
-3. **After the call**, the borrow ends. The sum is `50`, and `main` still owns the vector.
+Open **Memory** and step forward once. Follow the solid orange arrow from the owner and the dashed teal arrow from the slice. Both point to the same three numbers. The call copies no elements. Step forward again and the borrow disappears. The vector is still there for `print(scores)`.
 
-![The owner and borrowed slice point to the same three elements in the Memory panel.](docs/shared-borrow.png)
+[![The Memory panel shows the vector and the borrowed slice pointing to one heap buffer containing 12, 18 and 20.](docs/shared-borrow.png)](https://oxidise.dev/#/learn/borrowing)
 
-Change `20` to `25` and check **Output**. The predicted sum changes to `55`. Run Oxidise locally to compile the Rust and compare both programs’ actual output for the same input.
+**Try an edit.** Change `20` to `25`. Watch the Rust vector update and check **Output** for the predicted sum of `55`. The public playground translates in your browser. [Run locally](#start-locally) to compile Rust and compare actual output from both programs.
 
-## Learn at your own pace
+## Choose a path
 
-- **Rust Book roadmap** — Work through 21 chapters and 80 sections. Confirm each chapter to move Fleck along the trail and see the iron path turn to rust.
-- **Example Library** — Browse 23 paired programs by topic and difficulty. Bookmark examples, compare the code or open a copy in the editor while keeping your own draft.
-- **Error Lens** — See syntax errors and unsupported Python on the line that needs attention. Apply suggested repairs for common mistakes such as missing brackets.
-- **Your own programs** — Open a Python file, copy the generated Rust or download a Cargo project. Translation runs in your browser without an API key.
-- **Desktop and mobile** — Use side-by-side editors on a larger screen or switch between files on your phone. The pixel moon and sun switch between dark and light modes.
+- **Follow the [Rust Book roadmap](https://oxidise.dev/#/learn).** Work through 21 chapters and 80 sections linked to [The Rust Programming Language](https://doc.rust-lang.org/book/). Mark sections as you study them, then confirm the chapter. Fleck the cat waits at your first unfinished chapter.
+- **Start with a familiar pattern.** Filter [23 examples](https://oxidise.dev/#/library) by topic or difficulty. Compare both languages, bookmark an example or edit it in the playground.
+- **Bring your own Python.** [Open a blank draft](https://oxidise.dev/#/editor), paste code or open a `.py` file. Error Lens points to unsupported or incomplete statements. Copy the generated Rust or download a source file or Cargo project.
 
-![Fleck at the first stop on the 21-chapter roadmap, from Getting Started to the final web server project.](docs/roadmap.png)
+[![The learning roadmap begins at Getting Started and follows a winding path through all 21 Rust Book chapters.](docs/roadmap.png)](https://oxidise.dev/#/learn)
 
-Progress and preferences stay in your browser. Shared playground URLs contain readable Python source, so leave out secrets and private code.
-
-<details>
-<summary>Local setup, CLI usage and supported Python</summary>
+Switch between light and dark with the pixel sun or moon. On phones, switch files with the Python and Rust tabs. Progress and preferences stay in your browser. Shared links contain readable Python source, so leave out secrets and private code.
 
 ## Start locally
 
 The browser and CLI share one RustPython-based translation engine. The browser uses WebAssembly for translation. Supported programs generate standalone Rust using the standard library. No API key is required.
 
-With Rust, Node.js 22.12 or newer and Git installed, run these commands in PowerShell. For a new machine, see Fresh Windows setup below.
+With Rust, Node.js 22.12 or newer and Git installed, run these commands in PowerShell. For a new machine, see [Fresh Windows setup](#fresh-windows-setup).
 
 ```powershell
 git clone https://github.com/nrashwin04/oxidise.git
@@ -51,7 +46,7 @@ npm.cmd --prefix playground ci
 npm.cmd --prefix playground run dev -- --host 127.0.0.1
 ```
 
-Open the local URL printed by Vite, usually `127.0.0.1:5173`. After editing the Rust engine, restart the server to rebuild the WebAssembly module.
+Open the local URL printed by Vite, usually [127.0.0.1:5173](http://127.0.0.1:5173/). After editing the Rust engine, restart the server to rebuild the WebAssembly module.
 
 ## Fresh Windows setup
 
@@ -159,4 +154,4 @@ Pop-Location
 - `playground/public/fleck` holds the manifest and runtime sprite sheets. The original sheet in `playground/scripts/assets` is the input to `pack-fleck.mjs`. Fonts are bundled from the Fontsource packages. The Vite build separates the large Monaco dependency for browser caching.
 - `crates/oxidize-core/tests`, `tests/verify.mjs` and `playground/spec` cover compiler behavior, real local program pairs and browser interactions.
 
-</details>
+See the [contribution guide](CONTRIBUTING.md) and [MIT license](LICENSE).
